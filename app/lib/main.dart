@@ -1,11 +1,13 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/network/network_info.dart';
 import 'core/routes/app_routes.dart';
+import 'core/storage/almacen_sesion_seguro.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
@@ -66,6 +68,9 @@ import 'features/publicaciones/presentation/cubit/mis_publicaciones_cubit.dart';
 import 'features/publicaciones/presentation/cubit/publicacion_cubit.dart';
 import 'features/publicaciones/presentation/pages/detalle_publicacion_page.dart';
 import 'features/publicaciones/presentation/pages/mis_publicaciones_page.dart';
+import 'features/libros/data/fuentes/fuentes_libros.dart';
+import 'features/libros/data/repositories/libros_repository_impl.dart';
+import 'features/libros/domain/repositories/libros_repository.dart';
 import 'features/publicaciones/presentation/pages/publicar_articulo_page.dart';
 import 'features/reputacion/data/datasources/reputacion_remote_datasource.dart';
 import 'features/reputacion/data/repositories/reputacion_repository_impl.dart';
@@ -85,6 +90,8 @@ Future<void> main() async {
   await Supabase.initialize(
     url: const String.fromEnvironment(AppConstants.supabaseUrlEnvKey),
     publishableKey: const String.fromEnvironment(AppConstants.supabaseAnonKeyEnvKey),
+    // Sprint 10 · SEGURIDAD: la sesión se guarda cifrada (Keystore de Android).
+    authOptions: FlutterAuthClientOptions(localStorage: AlmacenSesionSeguro()),
   );
 
   // HU-06: una sola instancia para toda la app. Avisa al Feed y a "Mis
@@ -123,6 +130,13 @@ class UTruequeApp extends StatelessWidget {
     final ReputacionRepository reputacionRepository = ReputacionRepositoryImpl(
       ReputacionRemoteDataSourceImpl(Supabase.instance.client),
     );
+    // Sprint 10 · API de terceros: libros por ISBN (patrón Adapter).
+    // Google Books primero y Open Library de respaldo.
+    final http.Client clienteLibros = http.Client();
+    final LibrosRepository librosRepository = LibrosRepositoryImpl(<FuenteLibros>[
+      GoogleBooksFuente(clienteLibros),
+      OpenLibraryFuente(clienteLibros),
+    ]);
 
     // Factory Method: cada pantalla de perfil recibe su propio PerfilCubit.
     PerfilCubit crearPerfilCubit() => PerfilCubit(
@@ -142,6 +156,8 @@ class UTruequeApp extends StatelessWidget {
         // HU-09: la reputación en Mi perfil, el Detalle y el chat, y las
         // hojas "¿A quién se lo vendiste?" y "Calificar".
         RepositoryProvider<ReputacionRepository>.value(value: reputacionRepository),
+        // Sprint 10: buscador de libros por ISBN en "Publicar artículo".
+        RepositoryProvider<LibrosRepository>.value(value: librosRepository),
         // HU-06: la hoja "Gestionar publicación" arma sus casos de uso con
         // el repositorio y la red, y avisa de los cambios.
         RepositoryProvider<NetworkInfo>.value(value: networkInfo),
