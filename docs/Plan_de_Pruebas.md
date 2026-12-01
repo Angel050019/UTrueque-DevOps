@@ -570,3 +570,33 @@ Archivo: [`app/test/api/reputacion_api_rest_test.dart`](../app/test/api/reputaci
 | CP-88 | Sin conexión, error del servidor y sin sesión | Todas | (ninguna) / 500 / (ninguna) | `SinConexionFailure` y 0 peticiones; mensaje genérico sin IP; `SesionNoIniciadaFailure` y 0 peticiones |
 
 Las reglas de la base (solo el dueño marca Vendida desde Disponible o Reservada; el comprador debe haber escrito por esa publicación; nadie se califica a sí mismo ni califica dos veces el mismo trato; un tercero no califica, no ve ventas ni calificaciones ajenas una por una; nadie edita, borra ni inserta calificaciones o ventas directamente; 1 a 5 estrellas; comentario opcional de hasta 200 caracteres con la lista del Sprint 6; 14 días para calificar; `anon` sin acceso; el chat de HU-07 y el punto de encuentro de HU-08 se cierran al vender) se probaron con 60 casos SQL en Postgres 16 antes de entregar la migración `20261119120000_hu09_reputacion.sql`.
+
+## ANEXO. CASOS DE LA ENTREGA FINAL (SPRINT 10)
+
+### API de terceros: libros por ISBN (patrón Adapter)
+
+Archivo: [`app/test/api/libros_api_rest_test.dart`](../app/test/api/libros_api_rest_test.dart). Se ejercita la cadena real: caso de uso → repositorio → fuentes (Google Books y Open Library) → HTTP simulado.
+
+| ID | Escenario | Endpoint | Respuesta simulada | Resultado esperado |
+| --- | --- | --- | --- | --- |
+| CP-89 | Libro encontrado en Google Books | `GET https://www.googleapis.com/books/v1/volumes?q=isbn:…` | 200 | Título, autores, editorial, año, páginas y portada adaptados al `Libro` de la app |
+| CP-90 | Google no lo tiene | `GET https://openlibrary.org/api/books?bibkeys=ISBN:…` | 200 (Google vacío) | Se usa Open Library de respaldo |
+| CP-91 | Ninguna fuente lo conoce | Ambas | 200 vacío / 404 | "No encontramos ese libro. Puedes llenar los datos a mano." |
+| CP-92 | Google falla | Ambas | 500, error de red o más de 8 s | Se pasa a Open Library; si las dos fallan, mensaje genérico de servicio |
+| CP-93 | SEGURIDAD: texto de terceros | Google Books | 200 con caracteres no permitidos y portada `http://` | El texto se limpia con la lista del Sprint 6; solo se aceptan portadas HTTPS |
+| CP-94 | ISBN inválido o sin conexión | — | (ninguna) | 0 peticiones; mensaje claro |
+
+### Notificaciones con la app abierta (HU-10, patrón Observer)
+
+Archivo: [`app/test/features/notificaciones/notificaciones_test.dart`](../app/test/features/notificaciones/notificaciones_test.dart). El WebSocket de Supabase Realtime y las notificaciones del celular se simulan.
+
+| ID | Escenario | Entrada simulada | Resultado esperado |
+| --- | --- | --- | --- |
+| CP-95 | Mensaje nuevo de otro estudiante | `INSERT` en `mensajes` con `autor_id` ajeno | Notificación "Nuevo mensaje en UTrueque" con el texto (recortado a 120 caracteres) |
+| CP-96 | Mensaje propio | `autor_id` = estudiante con sesión | Sin notificación |
+| CP-97 | Chat abierto | Mensaje de la conversación que se está viendo | Sin notificación (sí para las demás conversaciones) |
+| CP-98 | Punto de encuentro | `tipo` = propuesta, aceptado, rechazado, cancelado | Título propio para cada caso |
+| CP-99 | Con sesión | Evento de Realtime | Se pide el permiso una sola vez y se muestra la notificación |
+| CP-100 | Al cerrar sesión | Evento después de cerrar sesión | Sin notificación; deja de escuchar |
+
+Solo llegan los mensajes de las conversaciones del estudiante porque Supabase Realtime respeta las reglas RLS de la tabla `mensajes` (HU-07).

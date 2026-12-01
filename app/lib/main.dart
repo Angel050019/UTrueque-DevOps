@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/network/network_info.dart';
 import 'core/routes/app_routes.dart';
+import 'core/storage/almacen_sesion_seguro.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
@@ -19,6 +23,7 @@ import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/registro_page.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
 import 'features/chat/data/datasources/chat_remote_datasource.dart';
+import 'features/chat/data/datasources/mensajes_tiempo_real.dart';
 import 'features/chat/data/repositories/chat_repository_impl.dart';
 import 'features/chat/domain/repositories/chat_repository.dart';
 import 'features/chat/domain/usecases/enviar_mensaje.dart';
@@ -40,6 +45,8 @@ import 'features/encuentros/domain/usecases/obtener_encuentros.dart';
 import 'features/encuentros/presentation/cubit/encuentros_cubit.dart';
 import 'features/feed/presentation/cubit/feed_cubit.dart';
 import 'features/feed/presentation/pages/feed_page.dart';
+import 'features/notificaciones/data/notificaciones_sistema.dart';
+import 'features/notificaciones/presentation/servicio_avisos.dart';
 import 'features/perfil/data/datasources/perfil_remote_datasource.dart';
 import 'features/perfil/data/repositories/perfil_repository_impl.dart';
 import 'features/perfil/domain/repositories/perfil_repository.dart';
@@ -66,6 +73,9 @@ import 'features/publicaciones/presentation/cubit/mis_publicaciones_cubit.dart';
 import 'features/publicaciones/presentation/cubit/publicacion_cubit.dart';
 import 'features/publicaciones/presentation/pages/detalle_publicacion_page.dart';
 import 'features/publicaciones/presentation/pages/mis_publicaciones_page.dart';
+import 'features/libros/data/fuentes/fuentes_libros.dart';
+import 'features/libros/data/repositories/libros_repository_impl.dart';
+import 'features/libros/domain/repositories/libros_repository.dart';
 import 'features/publicaciones/presentation/pages/publicar_articulo_page.dart';
 import 'features/reputacion/data/datasources/reputacion_remote_datasource.dart';
 import 'features/reputacion/data/repositories/reputacion_repository_impl.dart';
@@ -85,11 +95,43 @@ Future<void> main() async {
   await Supabase.initialize(
     url: const String.fromEnvironment(AppConstants.supabaseUrlEnvKey),
     publishableKey: const String.fromEnvironment(AppConstants.supabaseAnonKeyEnvKey),
+    // Sprint 10 · SEGURIDAD: la sesión se guarda cifrada (Keystore de Android).
+    authOptions: FlutterAuthClientOptions(localStorage: AlmacenSesionSeguro()),
   );
+
+  // HU-10: notificaciones de mensajes nuevos mientras la app está abierta
+  // o en segundo plano. Escucha solo mientras hay sesión.
+  await _iniciarAvisos();
 
   // HU-06: una sola instancia para toda la app. Avisa al Feed y a "Mis
   // publicaciones" cuando una publicación cambia o se borra.
   runApp(UTruequeApp(avisosPublicaciones: AvisosPublicaciones()));
+}
+
+Future<void> _iniciarAvisos() async {
+  final SupabaseClient client = Supabase.instance.client;
+  final ServicioAvisos avisos = ServicioAvisos(MensajesRealtimeSupabase(client), NotificacionesLocales());
+  try {
+    await avisos.preparar();
+  } catch (_) {
+    // Si el celular no deja preparar las notificaciones, la app sigue igual.
+    return;
+  }
+  Future<void> segunSesion(Session? sesion) async {
+    try {
+      if (sesion == null) {
+        await avisos.detener();
+      } else {
+        await avisos.iniciar(sesion.user.id);
+      }
+    } catch (_) {
+      // Las notificaciones son un extra: un fallo aquí no tumba la app.
+    }
+  }
+
+  // Sin await: si Android pide el permiso, la app ya se ve detrás.
+  unawaited(segunSesion(client.auth.currentSession));
+  client.auth.onAuthStateChange.listen((cambio) => segunSesion(cambio.session));
 }
 
 class UTruequeApp extends StatelessWidget {
@@ -123,6 +165,13 @@ class UTruequeApp extends StatelessWidget {
     final ReputacionRepository reputacionRepository = ReputacionRepositoryImpl(
       ReputacionRemoteDataSourceImpl(Supabase.instance.client),
     );
+    // Sprint 10 · API de terceros: libros por ISBN (patrón Adapter).
+    // Google Books primero y Open Library de respaldo.
+    final http.Client clienteLibros = http.Client();
+    final LibrosRepository librosRepository = LibrosRepositoryImpl(<FuenteLibros>[
+      GoogleBooksFuente(clienteLibros),
+      OpenLibraryFuente(clienteLibros),
+    ]);
 
     // Factory Method: cada pantalla de perfil recibe su propio PerfilCubit.
     PerfilCubit crearPerfilCubit() => PerfilCubit(
@@ -142,6 +191,8 @@ class UTruequeApp extends StatelessWidget {
         // HU-09: la reputación en Mi perfil, el Detalle y el chat, y las
         // hojas "¿A quién se lo vendiste?" y "Calificar".
         RepositoryProvider<ReputacionRepository>.value(value: reputacionRepository),
+        // Sprint 10: buscador de libros por ISBN en "Publicar artículo".
+        RepositoryProvider<LibrosRepository>.value(value: librosRepository),
         // HU-06: la hoja "Gestionar publicación" arma sus casos de uso con
         // el repositorio y la red, y avisa de los cambios.
         RepositoryProvider<NetworkInfo>.value(value: networkInfo),

@@ -7,7 +7,11 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/filtros_texto.dart';
+import '../../../../core/widgets/origen_foto.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../libros/domain/entities/libro.dart';
+import '../../../libros/presentation/widgets/buscador_isbn.dart';
+import '../../domain/entities/categoria.dart';
 import '../../domain/entities/foto_articulo.dart';
 import '../../domain/entities/modalidad.dart';
 import '../../domain/entities/publicacion.dart';
@@ -93,10 +97,34 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
   }
 
   Future<void> _agregarFotos(PublicacionCubit cubit, int yaElegidas) async {
-    final List<FotoArticulo> fotos = await elegirFotosArticulo(
-      maximo: AppConstants.fotosPorPublicacionMaximo - yaElegidas,
-    );
-    if (fotos.isNotEmpty) cubit.agregarFotos(fotos);
+    // Sprint 10: "Tomar foto" (permiso de cámara) o "Elegir de la galería".
+    final OrigenFoto? origen = await elegirOrigenFoto(context);
+    if (origen == null) return;
+    try {
+      final List<FotoArticulo> fotos = await elegirFotosArticulo(
+        maximo: AppConstants.fotosPorPublicacionMaximo - yaElegidas,
+        origen: origen,
+      );
+      if (fotos.isNotEmpty) cubit.agregarFotos(fotos);
+    } on PermisoCamaraDenegado {
+      if (mounted) mostrarMensaje(context, PermisoCamaraDenegado.mensaje, esError: true);
+    }
+  }
+
+  /// Sprint 10 · API de terceros: llena el título y la descripción con los
+  /// datos del libro (ya limpios) y elige la categoría de libros.
+  void _usarLibro(PublicacionCubit cubit, PublicacionDatos datos, Libro libro) {
+    _tituloController.text = libro.tituloParaPublicacion;
+    _descripcionController.text = libro.descripcionParaPublicacion;
+    cubit.campoEditado(CampoPublicacion.titulo);
+    cubit.campoEditado(CampoPublicacion.descripcion);
+    for (final Categoria categoria in datos.categorias) {
+      if (categoria.nombre.toLowerCase().startsWith('libros')) {
+        cubit.seleccionarCategoria(categoria);
+        break;
+      }
+    }
+    mostrarMensaje(context, 'Listo. Revisa los datos y escribe el estado de tu ejemplar.');
   }
 
   void _publicar(PublicacionCubit cubit) {
@@ -167,6 +195,13 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
                 onQuitar: cubit.quitarFoto,
               ),
               const SizedBox(height: 20),
+              if (!_editando) ...[
+                BuscadorIsbn(
+                  habilitado: !enviando,
+                  onUsar: (libro) => _usarLibro(cubit, datos, libro),
+                ),
+                const SizedBox(height: 16),
+              ],
               AppTextField(
                 key: PublicacionKeys.tituloField,
                 controller: _tituloController,
