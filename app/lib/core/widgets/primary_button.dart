@@ -20,18 +20,28 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Rediseño: el botón se encoge al tocarlo y el texto cambia al
     // indicador de carga con un desvanecido.
+    final bool activo = !cargando && onPressed != null;
+    // Rediseño: degradado de la marca con sombra suave; sin sombra cuando
+    // está desactivado o cargando.
     return Rebote(
-      activo: !cargando && onPressed != null,
-      child: SizedBox(
+      activo: activo,
+      child: AnimatedContainer(
+        duration: AppMovimiento.normal,
         width: double.infinity,
         height: AppMedidas.altoBoton,
+        decoration: BoxDecoration(
+          gradient: AppColores.degradado,
+          borderRadius: BorderRadius.circular(AppMedidas.radioBoton),
+          boxShadow: activo ? AppSombras.boton : const <BoxShadow>[],
+        ),
         child: ElevatedButton(
           onPressed: cargando ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColores.primario,
+            backgroundColor: Colors.transparent,
             foregroundColor: AppColores.sobrePrimario,
-            disabledBackgroundColor: AppColores.primario.withValues(alpha: 0.55),
+            disabledBackgroundColor: AppColores.fondo.withValues(alpha: 0.35),
             disabledForegroundColor: AppColores.sobrePrimario,
+            shadowColor: Colors.transparent,
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppMedidas.radioBoton),

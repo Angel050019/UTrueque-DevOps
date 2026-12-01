@@ -66,8 +66,9 @@ class _ContenidoState extends State<_Contenido> {
           key: LibrosKeys.buscador,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColores.primarioSuave,
+            color: AppColores.acentoSuave,
             borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+            border: Border.all(color: AppColores.acento.withValues(alpha: 0.6)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,18 +99,41 @@ class _ContenidoState extends State<_Contenido> {
                         if (state.libro != null || state.error != null) cubit.limpiar();
                       },
                       onSubmitted: (_) => _buscar(cubit),
-                      decoration: const InputDecoration(
+                      style: AppTexto.cuerpo(color: AppColores.texto),
+                      // Rediseño: igual que los demás campos de la app.
+                      decoration: InputDecoration(
                         isDense: true,
                         hintText: 'Ej. 978-607-32-4583-8',
+                        hintStyle: AppTexto.cuerpo(),
+                        prefixIcon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
                         filled: true,
                         fillColor: AppColores.superficie,
-                        border: OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                          borderSide: const BorderSide(color: AppColores.borde, width: 1.5),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                          borderSide: const BorderSide(color: AppColores.borde, width: 1.5),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                          borderSide: const BorderSide(color: AppColores.primario, width: 2),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     key: LibrosKeys.buscarBoton,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColores.primario,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMedidas.radioCampo)),
+                      textStyle: AppTexto.subtitulo(size: 14, color: AppColores.sobrePrimario),
+                    ),
                     onPressed: widget.habilitado && !state.buscando ? () => _buscar(cubit) : null,
                     child: state.buscando
                         ? const SizedBox(

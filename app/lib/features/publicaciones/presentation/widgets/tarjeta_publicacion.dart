@@ -42,68 +42,75 @@ class TarjetaPublicacion extends StatelessWidget {
     return Rebote(
       escala: 0.98,
       activo: onTap != null,
-      child: Material(
-        key: PublicacionKeys.tarjeta(publicacion.id),
-        color: AppColores.superficie,
-        shape: RoundedRectangleBorder(
+      // Rediseño: sombra suave en lugar del borde gris.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
-          side: const BorderSide(color: AppColores.borde),
+          boxShadow: AppSombras.tarjeta,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                Hero(
-                  tag: etiquetaPortada(publicacion.id),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
-                    child: SizedBox(
-                      width: _ladoPortada,
-                      height: _ladoPortada,
-                      child: _Portada(url: publicacion.portadaUrl),
+        child: Material(
+          key: PublicacionKeys.tarjeta(publicacion.id),
+          color: AppColores.superficie,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+            side: BorderSide(color: AppColores.borde.withValues(alpha: 0.5)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  Hero(
+                    tag: etiquetaPortada(publicacion.id),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                      child: SizedBox(
+                        width: _ladoPortada,
+                        height: _ladoPortada,
+                        child: _Portada(url: publicacion.portadaUrl),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        publicacion.titulo,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTexto.subtitulo(size: 15),
-                      ),
-                      if (detalle.isNotEmpty) ...[
-                        const SizedBox(height: 2),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          detalle,
-                          maxLines: 1,
+                          publicacion.titulo,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTexto.cuerpo(size: 12),
+                          style: AppTexto.subtitulo(size: 15),
+                        ),
+                        if (detalle.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            detalle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTexto.cuerpo(size: 12),
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            EtiquetaPublicacion(
+                              texto: _textoModalidad,
+                              fondo: AppColores.primario,
+                              color: AppColores.sobrePrimario,
+                            ),
+                            EtiquetaPublicacion.estado(publicacion.estado),
+                          ],
                         ),
                       ],
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          EtiquetaPublicacion(
-                            texto: _textoModalidad,
-                            fondo: AppColores.primario,
-                            color: AppColores.sobrePrimario,
-                          ),
-                          EtiquetaPublicacion.estado(publicacion.estado),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

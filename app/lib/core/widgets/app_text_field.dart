@@ -22,6 +22,7 @@ class AppTextField extends StatefulWidget {
     this.prefijo,
     this.onChanged,
     this.filtros,
+    this.icono,
   });
 
   final TextEditingController controller;
@@ -35,6 +36,9 @@ class AppTextField extends StatefulWidget {
   final String? prefijo;
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? filtros;
+
+  /// Rediseño: ícono a la izquierda (por ejemplo, un sobre en el correo).
+  final IconData? icono;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -54,7 +58,7 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.label, style: AppTexto.etiqueta()),
+        Text(widget.label, style: AppTexto.etiqueta(color: AppColores.texto)),
         const SizedBox(height: 8),
         TextField(
           controller: widget.controller,
@@ -68,6 +72,10 @@ class _AppTextFieldState extends State<AppTextField> {
           style: AppTexto.cuerpo(color: AppColores.texto),
           decoration: InputDecoration(
             hintText: widget.hint,
+            prefixIcon: widget.icono == null ? null : Icon(widget.icono, size: 20),
+            prefixIconColor: WidgetStateColor.resolveWith(
+              (estados) => estados.contains(WidgetState.focused) ? AppColores.primario : AppColores.textoSecundario,
+            ),
             prefixText: widget.prefijo,
             prefixStyle: AppTexto.cuerpo(color: AppColores.texto, peso: FontWeight.w600),
             hintStyle: AppTexto.cuerpo(),

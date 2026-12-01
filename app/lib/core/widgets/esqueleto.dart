@@ -110,7 +110,8 @@ class EsqueletoTarjeta extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColores.superficie,
         borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
-        border: Border.all(color: AppColores.borde),
+        border: Border.all(color: AppColores.borde.withValues(alpha: 0.5)),
+        boxShadow: AppSombras.tarjeta,
       ),
       child: const Row(
         children: [

@@ -27,6 +27,36 @@ class AppColores {
   /// HU-09: estrellas de la reputación.
   static const Color estrella = Color(0xFFF2B01E);
   static const Color estrellaSuave = Color(0xFFFFF4D6);
+
+  /// Rediseño: azul un poco más claro para los degradados de la marca.
+  static const Color primarioClaro = Color(0xFF0B5378);
+
+  /// Rediseño: degradado de la marca (botón principal, encabezados).
+  static const LinearGradient degradado = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[primarioClaro, primario],
+  );
+}
+
+/// Rediseño: sombras suaves con el azul de la marca, en lugar de bordes
+/// duros. Dan profundidad a tarjetas y botones.
+class AppSombras {
+  AppSombras._();
+
+  static const List<BoxShadow> tarjeta = <BoxShadow>[
+    BoxShadow(color: Color(0x0F033B56), blurRadius: 16, offset: Offset(0, 6)),
+    BoxShadow(color: Color(0x08033B56), blurRadius: 3, offset: Offset(0, 1)),
+  ];
+
+  static const List<BoxShadow> boton = <BoxShadow>[
+    BoxShadow(color: Color(0x33033B56), blurRadius: 14, offset: Offset(0, 6)),
+  ];
+
+  /// Barra de acciones fija abajo (sombra hacia arriba).
+  static const List<BoxShadow> barraInferior = <BoxShadow>[
+    BoxShadow(color: Color(0x14033B56), blurRadius: 18, offset: Offset(0, -4)),
+  ];
 }
 
 /// Estilos de texto: Poppins para títulos y botones, Inter para el resto.
