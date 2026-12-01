@@ -26,14 +26,19 @@ class EtiquetaPrecio extends StatelessWidget {
         height: alto,
         padding: EdgeInsets.only(left: punta + (grande ? 12 : 8), right: grande ? 16 : 10),
         decoration: const BoxDecoration(gradient: AppColores.degradado),
-        alignment: Alignment.center,
-        child: Text(
-          texto,
-          key: textoKey,
-          maxLines: 1,
-          style: grande
-              ? AppTexto.titulo(size: 19, color: AppColores.acento)
-              : AppTexto.subtitulo(size: 13, color: AppColores.acento),
+        // widthFactor 1: la etiqueta mide lo que mide el precio, no todo el
+        // ancho disponible.
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            texto,
+            key: textoKey,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: grande
+                ? AppTexto.titulo(size: 19, color: AppColores.acento)
+                : AppTexto.subtitulo(size: 13, color: AppColores.acento),
+          ),
         ),
       ),
     );

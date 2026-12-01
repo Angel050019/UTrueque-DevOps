@@ -298,7 +298,7 @@ class _AvisoEncuentroSeguro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 104),
+      constraints: const BoxConstraints(minHeight: 88),
       margin: const EdgeInsets.only(top: 2),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -313,49 +313,49 @@ class _AvisoEncuentroSeguro extends StatelessWidget {
             top: 0,
             bottom: 0,
             right: 0,
-            width: 150,
+            width: 96,
             child: ShaderMask(
               shaderCallback: (rect) => const LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: <Color>[Colors.transparent, Colors.black],
-                stops: <double>[0, 0.55],
+                stops: <double>[0, 0.7],
               ).createShader(rect),
               blendMode: BlendMode.dstIn,
               child: Image.asset(
                 'assets/images/mapa_utsjr.jpg',
                 fit: BoxFit.cover,
-                cacheWidth: (150 * MediaQuery.devicePixelRatioOf(context)).round(),
+                cacheWidth: (96 * MediaQuery.devicePixelRatioOf(context)).round(),
                 errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 130, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 72, 12),
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: const BoxDecoration(color: AppColores.primario, shape: BoxShape.circle),
-                  child: const Icon(Icons.shield_rounded, color: AppColores.acento, size: 22),
+                  child: const Icon(Icons.shield_rounded, color: AppColores.acento, size: 20),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Entrega dentro del campus',
+                        'Entrega en el campus',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTexto.subtitulo(size: 15),
+                        style: AppTexto.subtitulo(size: 14),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Desde el chat propón un punto de encuentro seguro de la UTSJR.',
-                        maxLines: 2,
+                        'Desde el chat elige un punto de encuentro seguro de la UTSJR.',
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: AppTexto.cuerpo(size: 12, color: AppColores.texto),
                       ),
