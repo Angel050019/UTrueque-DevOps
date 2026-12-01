@@ -55,9 +55,10 @@ class BarraSuperior extends StatelessWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => Navigator.of(context).maybePop(),
+                // Auditoría: área táctil de 48×48 (mínimo de Android).
                 child: SizedBox(
-                  width: 40,
-                  height: 40,
+                  width: 48,
+                  height: 48,
                   child: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: colorTexto),
                 ),
               ),
@@ -86,7 +87,7 @@ class EnlaceTexto extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: color ?? AppColores.primario,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        minimumSize: const Size(0, 36),
+        minimumSize: const Size(48, 48),
         textStyle: AppTexto.subtitulo(size: 14),
       ),
       child: Text(texto),

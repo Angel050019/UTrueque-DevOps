@@ -256,7 +256,13 @@ class _Portada extends StatelessWidget {
         height: 60,
         child: direccion == null
             ? sinFoto
-            : Image.network(direccion, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => sinFoto),
+            : Image.network(
+                direccion,
+                fit: BoxFit.cover,
+                // Auditoría: decodificar al tamaño de la miniatura.
+                cacheWidth: (60 * MediaQuery.devicePixelRatioOf(context)).round(),
+                errorBuilder: (context, error, stackTrace) => sinFoto,
+              ),
       ),
     );
   }

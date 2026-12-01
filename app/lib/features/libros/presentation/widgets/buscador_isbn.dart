@@ -111,11 +111,11 @@ class _ContenidoState extends State<_Contenido> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
-                          borderSide: const BorderSide(color: AppColores.borde, width: 1.5),
+                          borderSide: const BorderSide(color: AppColores.bordeCampo),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
-                          borderSide: const BorderSide(color: AppColores.borde, width: 1.5),
+                          borderSide: const BorderSide(color: AppColores.bordeCampo),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppMedidas.radioCampo),

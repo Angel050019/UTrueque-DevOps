@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formato_fecha.dart';
@@ -340,6 +341,7 @@ class _EntradaMensaje extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (sinAnimaciones(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 380),

@@ -272,11 +272,7 @@ class _Contenido extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        publicacion.descripcion,
-                        key: DetalleKeys.descripcion,
-                        style: AppTexto.cuerpo(size: 15, color: AppColores.texto),
-                      ),
+                      _DescripcionExpandible(texto: publicacion.descripcion),
                     ],
                   ),
                 ),
@@ -332,6 +328,8 @@ class _CarruselState extends State<_Carrusel> {
                 final Widget foto = Image.network(
                   urls[i],
                   fit: BoxFit.cover,
+                  // Auditoría: al ancho de la pantalla, no a la resolución original.
+                  cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
                   errorBuilder: (context, error, stackTrace) => sinFoto,
                   loadingBuilder: (context, child, progreso) => progreso == null
                       ? child
@@ -456,6 +454,69 @@ class _Cargando extends StatelessWidget {
   }
 }
 
+/// Referencia (crítica de diseño de Vinted): una descripción larga se
+/// muestra recortada con "Leer más", y se puede volver a recoger con
+/// "Leer menos".
+class _DescripcionExpandible extends StatefulWidget {
+  const _DescripcionExpandible({required this.texto});
+
+  final String texto;
+
+  static const int _lineasRecortado = 5;
+
+  @override
+  State<_DescripcionExpandible> createState() => _DescripcionExpandibleState();
+}
+
+class _DescripcionExpandibleState extends State<_DescripcionExpandible> {
+  bool _abierta = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle estilo = AppTexto.cuerpo(size: 15, color: AppColores.texto);
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final TextPainter medidor = TextPainter(
+          text: TextSpan(text: widget.texto, style: estilo),
+          maxLines: _DescripcionExpandible._lineasRecortado,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: limites.maxWidth);
+        final bool larga = medidor.didExceedMaxLines;
+        medidor.dispose();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnimatedSize(
+              duration: AppMovimiento.normal,
+              curve: AppMovimiento.entrada,
+              alignment: Alignment.topCenter,
+              child: Text(
+                widget.texto,
+                key: DetalleKeys.descripcion,
+                style: estilo,
+                maxLines: _abierta || !larga ? null : _DescripcionExpandible._lineasRecortado,
+                overflow: _abierta || !larga ? TextOverflow.visible : TextOverflow.ellipsis,
+              ),
+            ),
+            if (larga)
+              TextButton(
+                onPressed: () => setState(() => _abierta = !_abierta),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColores.primarioClaro,
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(48, 44),
+                  textStyle: AppTexto.subtitulo(size: 14),
+                ),
+                child: Text(_abierta ? 'Leer menos' : 'Leer más'),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Perfil público del dueño: foto, nombre, división y carrera.
 // TODO(diseño): tarjeta del dueño según Figma.
 class _TarjetaDueno extends StatelessWidget {
@@ -476,7 +537,7 @@ class _TarjetaDueno extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColores.superficie,
         borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
-        border: Border.all(color: AppColores.borde),
+        boxShadow: AppSombras.tarjeta,
       ),
       child: Row(
         children: [
@@ -491,6 +552,22 @@ class _TarjetaDueno extends StatelessWidget {
                 ReputacionDe(usuarioId: publicacion.usuarioId),
                 for (final String linea in academico)
                   Text(linea, style: AppTexto.cuerpo(size: 13)),
+                // Referencias de mercados (Vinted, Wallapop): la señal de
+                // confianza va junto al vendedor. En UTrueque, todos
+                // entraron con su correo institucional confirmado.
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Icons.verified_rounded, size: 16, color: AppColores.exito),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        'Estudiante verificado con correo UTSJR',
+                        style: AppTexto.cuerpo(size: 12, color: AppColores.exito, peso: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

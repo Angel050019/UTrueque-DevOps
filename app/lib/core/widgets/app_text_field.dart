@@ -23,6 +23,7 @@ class AppTextField extends StatefulWidget {
     this.onChanged,
     this.filtros,
     this.icono,
+    this.obligatorio = false,
   });
 
   final TextEditingController controller;
@@ -39,6 +40,10 @@ class AppTextField extends StatefulWidget {
 
   /// Rediseño: ícono a la izquierda (por ejemplo, un sobre en el correo).
   final IconData? icono;
+
+  /// Referencia (crítica de diseño de Vinted): los campos obligatorios se
+  /// marcan con * desde el principio, no hasta que falla el envío.
+  final bool obligatorio;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -58,7 +63,17 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.label, style: AppTexto.etiqueta(color: AppColores.texto)),
+        Text.rich(
+          TextSpan(
+            text: widget.label,
+            children: [
+              if (widget.obligatorio)
+                TextSpan(text: ' *', style: AppTexto.etiqueta(color: AppColores.error)),
+            ],
+          ),
+          style: AppTexto.etiqueta(color: AppColores.texto),
+          semanticsLabel: widget.obligatorio ? '${widget.label}, obligatorio' : widget.label,
+        ),
         const SizedBox(height: 8),
         TextField(
           controller: widget.controller,
@@ -84,8 +99,8 @@ class _AppTextFieldState extends State<AppTextField> {
             filled: true,
             fillColor: AppColores.superficie,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-            border: _borde(AppColores.borde),
-            enabledBorder: _borde(AppColores.borde),
+            border: _borde(AppColores.bordeCampo, ancho: 1),
+            enabledBorder: _borde(AppColores.bordeCampo, ancho: 1),
             disabledBorder: _borde(AppColores.borde.withValues(alpha: 0.6)),
             focusedBorder: _borde(AppColores.primario, ancho: 2),
             errorBorder: _borde(AppColores.error),

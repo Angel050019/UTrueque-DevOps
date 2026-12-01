@@ -22,6 +22,10 @@ class AppMovimiento {
   static const Curve salida = Curves.easeInCubic;
 }
 
+/// Auditoría de accesibilidad: `true` si el estudiante activó "quitar
+/// animaciones" en su celular. Las animaciones decorativas se omiten.
+bool sinAnimaciones(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
 /// Transición entre pantallas de UTrueque: la nueva entra deslizándose un
 /// poco desde la derecha mientras aparece; la de atrás se corre a la
 /// izquierda y se oscurece apenas. Se usa en todo el tema (ver AppTheme).
@@ -36,6 +40,10 @@ class TransicionUTrueque extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    // Auditoría: si el celular tiene "quitar animaciones", solo aparece.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return FadeTransition(opacity: animation, child: child);
+    }
     final Animation<double> entra = CurvedAnimation(
       parent: animation,
       curve: AppMovimiento.entrada,
@@ -76,6 +84,8 @@ class Aparecer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Auditoría: se respeta "quitar animaciones" de accesibilidad.
+    if (sinAnimaciones(context)) return child;
     final int pasos = orden.clamp(0, AppMovimiento.maximoEscalonados);
     final int retraso = AppMovimiento.escalon.inMilliseconds * pasos;
     final int total = duracion.inMilliseconds + retraso;
@@ -141,6 +151,7 @@ class IconoAnimado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (sinAnimaciones(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 700),

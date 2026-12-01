@@ -28,6 +28,14 @@ class AppColores {
   static const Color estrella = Color(0xFFF2B01E);
   static const Color estrellaSuave = Color(0xFFFFF4D6);
 
+  /// Auditoría de accesibilidad: borde de los campos con contraste 3.3:1
+  /// sobre blanco (el mínimo para el contorno de un control es 3:1; el
+  /// borde anterior, D6E0E6, tenía 1.3:1 y el campo casi no se veía).
+  static const Color bordeCampo = Color(0xFF7F909C);
+
+  /// Auditoría: verde de "confirmado" con 5.4:1 sobre blanco (antes 4.4:1).
+  static const Color exito = Color(0xFF18794A);
+
   /// Rediseño: azul un poco más claro para los degradados de la marca.
   static const Color primarioClaro = Color(0xFF0B5378);
 
