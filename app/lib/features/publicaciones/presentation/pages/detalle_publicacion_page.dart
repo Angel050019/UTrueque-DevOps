@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formato_fecha.dart';
@@ -172,88 +173,126 @@ class _Contenido extends StatelessWidget {
           urls: publicacion.fotosUrls,
           etiquetaHeroe: TarjetaPublicacion.etiquetaPortada(publicacion.id),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 18, AppMedidas.margen, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  if (publicacion.categoriaNombre != null)
-                    EtiquetaPublicacion(
-                      texto: publicacion.categoriaNombre!,
-                      fondo: AppColores.primarioSuave,
-                      color: AppColores.primario,
-                    ),
-                  EtiquetaPublicacion.estado(publicacion.estado, key: DetalleKeys.estado),
-                  if (state.esMia)
-                    const EtiquetaPublicacion(
-                      key: DetalleKeys.esMiaEtiqueta,
-                      texto: 'Es tu publicación',
-                      fondo: AppColores.primario,
-                      color: AppColores.sobrePrimario,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                publicacion.titulo,
-                key: DetalleKeys.titulo,
-                style: AppTexto.titulo(size: 22),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _precioOModalidad,
-                key: DetalleKeys.precioOModalidad,
-                style: AppTexto.titulo(size: 20, color: AppColores.primario),
-              ),
-              if (aviso != null) ...[
-                const SizedBox(height: 14),
+        // Rediseño: los datos van en una "hoja" blanca que sube sobre la foto.
+        Transform.translate(
+          offset: const Offset(0, -24),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: AppColores.fondo,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 22, AppMedidas.margen, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (publicacion.categoriaNombre != null)
+                      EtiquetaPublicacion(
+                        texto: publicacion.categoriaNombre!,
+                        fondo: AppColores.primarioSuave,
+                        color: AppColores.primario,
+                      ),
+                    EtiquetaPublicacion.estado(publicacion.estado, key: DetalleKeys.estado),
+                    if (state.esMia)
+                      const EtiquetaPublicacion(
+                        key: DetalleKeys.esMiaEtiqueta,
+                        texto: 'Es tu publicación',
+                        fondo: AppColores.primario,
+                        color: AppColores.sobrePrimario,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  publicacion.titulo,
+                  key: DetalleKeys.titulo,
+                  style: AppTexto.titulo(size: 22),
+                ),
+                const SizedBox(height: 10),
+                // Rediseño: el precio (o la modalidad) resalta en una pastilla.
                 Container(
-                  key: DetalleKeys.avisoEstado,
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColores.errorSuave,
-                    borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                    gradient: AppColores.degradado,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: AppSombras.boton,
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.info_outline_rounded, color: AppColores.error),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          aviso,
-                          style: AppTexto.cuerpo(size: 14, color: AppColores.error, peso: FontWeight.w600),
+                  child: Text(
+                    _precioOModalidad,
+                    key: DetalleKeys.precioOModalidad,
+                    style: AppTexto.titulo(size: 18, color: AppColores.acento),
+                  ),
+                ),
+                if (aviso != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    key: DetalleKeys.avisoEstado,
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColores.errorSuave,
+                      borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded, color: AppColores.error),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            aviso,
+                            style: AppTexto.cuerpo(size: 14, color: AppColores.error, peso: FontWeight.w600),
+                          ),
                         ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (creada != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'Publicado el ${formatearFecha(creada)}',
+                    key: DetalleKeys.fecha,
+                    style: AppTexto.cuerpo(size: 13),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                // Rediseño: la descripción va en su propia tarjeta.
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColores.superficie,
+                    borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+                    boxShadow: AppSombras.tarjeta,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.notes_rounded, size: 20, color: AppColores.primario),
+                          const SizedBox(width: 8),
+                          Text('Descripción', style: AppTexto.subtitulo(size: 16)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        publicacion.descripcion,
+                        key: DetalleKeys.descripcion,
+                        style: AppTexto.cuerpo(size: 15, color: AppColores.texto),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
+                Text('Publicado por', style: AppTexto.subtitulo(size: 16)),
+                const SizedBox(height: 8),
+                _TarjetaDueno(publicacion: publicacion),
               ],
-              if (creada != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'Publicado el ${formatearFecha(creada)}',
-                  key: DetalleKeys.fecha,
-                  style: AppTexto.cuerpo(size: 13),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Text('Descripción', style: AppTexto.subtitulo(size: 16)),
-              const SizedBox(height: 6),
-              Text(
-                publicacion.descripcion,
-                key: DetalleKeys.descripcion,
-                style: AppTexto.cuerpo(size: 15, color: AppColores.texto),
-              ),
-              const SizedBox(height: 24),
-              Text('Publicado por', style: AppTexto.subtitulo(size: 16)),
-              const SizedBox(height: 8),
-              _TarjetaDueno(publicacion: publicacion),
-            ],
+            ),
           ),
         ),
       ],
@@ -314,10 +353,34 @@ class _CarruselState extends State<_Carrusel> {
                 return i == 0 ? Hero(tag: widget.etiquetaHeroe, child: foto) : foto;
               },
             ),
+          // Rediseño: puntos que indican la foto actual.
+          if (urls.length > 1)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 36,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 0; i < urls.length; i++)
+                    AnimatedContainer(
+                      duration: AppMovimiento.normal,
+                      curve: AppMovimiento.entrada,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _actual ? 22 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: i == _actual ? AppColores.acento : AppColores.sobrePrimario.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           if (urls.length > 1)
             Positioned(
               right: 12,
-              bottom: 12,
+              top: 12,
               child: Container(
                 key: DetalleKeys.indicadorFotos,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -481,11 +544,19 @@ class _Acciones extends StatelessWidget {
       // Reservada o Vendida: no se puede contactar (patrón State).
       boton = _BotonContactar(publicacion: state.publicacion, habilitado: state.puedeContactar);
     }
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 8, AppMedidas.margen, 12),
-        child: boton,
+    // Rediseño: barra blanca con sombra hacia arriba, separada del contenido.
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColores.superficie,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: AppSombras.barraInferior,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 14, AppMedidas.margen, 12),
+          child: boton,
+        ),
       ),
     );
   }
