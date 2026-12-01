@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/email_validator.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_ui.dart';
+import '../../../../core/widgets/filtros_texto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -91,19 +92,23 @@ class _RegistroPageState extends State<RegistroPage> {
                         label: 'Correo institucional',
                         hint: 'tu.nombre@utsjr.edu.mx',
                         tipoTeclado: TextInputType.emailAddress,
+                        filtros: FiltrosTexto.correo,
                         textoError: _errorCorreo,
+                        icono: Icons.alternate_email_rounded,
                       ),
                       const SizedBox(height: 18),
                       AppTextField(
                         controller: _contrasenaController,
                         label: 'Contraseña',
                         esContrasena: true,
+                        icono: Icons.lock_outline_rounded,
                       ),
                       const SizedBox(height: 18),
                       AppTextField(
                         controller: _confirmarController,
                         label: 'Confirmar contraseña',
                         esContrasena: true,
+                        icono: Icons.lock_reset_rounded,
                       ),
                       const SizedBox(height: 18),
                       const _AvisoRegistro(),

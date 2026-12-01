@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../animaciones/animaciones.dart';
+
 /// Paleta de UTrueque, tomada del logo (azul marino + menta).
 /// ÚNICO lugar donde se definen colores: si el diseño cambia, se cambia
 /// aquí y toda la app se actualiza. Los nombres coinciden con las
@@ -21,6 +23,51 @@ class AppColores {
   static const Color borde = Color(0xFFD6E0E6);
   static const Color error = Color(0xFFC62828);
   static const Color errorSuave = Color(0xFFFDECEC);
+
+  /// HU-09: estrellas de la reputación.
+  static const Color estrella = Color(0xFFF2B01E);
+  static const Color estrellaSuave = Color(0xFFFFF4D6);
+
+  /// Auditoría de accesibilidad: borde de los campos con contraste 3.3:1
+  /// sobre blanco (el mínimo para el contorno de un control es 3:1; el
+  /// borde anterior, D6E0E6, tenía 1.3:1 y el campo casi no se veía).
+  static const Color bordeCampo = Color(0xFF7F909C);
+
+  /// Versión final: rojo oscuro de los avisos de error (blanco encima: 9.0:1).
+  static const Color errorOscuro = Color(0xFF8E1C1C);
+
+  /// Auditoría: verde de "confirmado" con 5.4:1 sobre blanco (antes 4.4:1).
+  static const Color exito = Color(0xFF18794A);
+
+  /// Rediseño: azul un poco más claro para los degradados de la marca.
+  static const Color primarioClaro = Color(0xFF0B5378);
+
+  /// Rediseño: degradado de la marca (botón principal, encabezados).
+  static const LinearGradient degradado = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[primarioClaro, primario],
+  );
+}
+
+/// Rediseño: sombras suaves con el azul de la marca, en lugar de bordes
+/// duros. Dan profundidad a tarjetas y botones.
+class AppSombras {
+  AppSombras._();
+
+  static const List<BoxShadow> tarjeta = <BoxShadow>[
+    BoxShadow(color: Color(0x0F033B56), blurRadius: 16, offset: Offset(0, 6)),
+    BoxShadow(color: Color(0x08033B56), blurRadius: 3, offset: Offset(0, 1)),
+  ];
+
+  static const List<BoxShadow> boton = <BoxShadow>[
+    BoxShadow(color: Color(0x33033B56), blurRadius: 14, offset: Offset(0, 6)),
+  ];
+
+  /// Barra de acciones fija abajo (sombra hacia arriba).
+  static const List<BoxShadow> barraInferior = <BoxShadow>[
+    BoxShadow(color: Color(0x14033B56), blurRadius: 18, offset: Offset(0, -4)),
+  ];
 }
 
 /// Estilos de texto: Poppins para títulos y botones, Inter para el resto.
@@ -77,6 +124,17 @@ class AppTheme {
       textTheme: GoogleFonts.interTextTheme().apply(
         bodyColor: AppColores.texto,
         displayColor: AppColores.texto,
+      ),
+      // Rediseño: todas las pantallas entran deslizándose y apareciendo.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: TransicionUTrueque(),
+          TargetPlatform.fuchsia: TransicionUTrueque(),
+          TargetPlatform.linux: TransicionUTrueque(),
+          TargetPlatform.windows: TransicionUTrueque(),
+          TargetPlatform.macOS: TransicionUTrueque(),
+          TargetPlatform.iOS: TransicionUTrueque(),
+        },
       ),
     );
   }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HU-10: el ícono de las notificaciones solo se nombra desde Dart; esto
+     evita que el APK de release lo quite al reducir recursos. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notificacion" />

@@ -27,6 +27,12 @@ dependencies:
   # HU-02: elegir foto de perfil desde la galería (Android, iOS y web)
   image_picker: ^1.1.2
 
+  # Sprint 10: API de terceros (Google Books / Open Library) y sesión cifrada.
+  http: ^1.6.0
+  flutter_secure_storage: ^9.2.4
+  # Sprint 10 · HU-10: notificaciones locales (Android).
+  flutter_local_notifications: ^20.1.0
+
   # Utilidades
   cupertino_icons: ^1.0.8
 
@@ -37,7 +43,6 @@ dev_dependencies:
   mocktail: ^1.0.4
   # HU-02: pruebas del PerfilCubit (blocTest)
   bloc_test: ^9.1.7
-  http: ^1.6.0
 
 flutter:
   uses-material-design: true

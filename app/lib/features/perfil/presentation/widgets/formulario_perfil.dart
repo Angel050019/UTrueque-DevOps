@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_ui.dart';
+import '../../../../core/widgets/filtros_texto.dart';
+import '../../../../core/widgets/origen_foto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/foto_perfil.dart';
 import '../cubit/perfil_cubit.dart';
@@ -37,9 +39,16 @@ class FormularioPerfil extends StatelessWidget {
   /// Contenido opcional arriba del formulario (título, pasos, etc.).
   final Widget? encabezado;
 
-  Future<void> _elegirFoto(PerfilCubit cubit) async {
-    final FotoPerfil? foto = await elegirFotoDeGaleria();
-    if (foto != null) cubit.seleccionarFoto(foto);
+  Future<void> _elegirFoto(BuildContext context, PerfilCubit cubit) async {
+    // Sprint 10: "Tomar foto" (permiso de cámara) o "Elegir de la galería".
+    final OrigenFoto? origen = await elegirOrigenFoto(context);
+    if (origen == null) return;
+    try {
+      final FotoPerfil? foto = await elegirFotoDeGaleria(origen: origen);
+      if (foto != null) cubit.seleccionarFoto(foto);
+    } on PermisoCamaraDenegado {
+      if (context.mounted) mostrarMensaje(context, PermisoCamaraDenegado.mensaje, esError: true);
+    }
   }
 
   @override
@@ -68,7 +77,7 @@ class FormularioPerfil extends StatelessWidget {
                     fotoNueva: datos.fotoNueva,
                     nombre: valor.text,
                     mostrarInsignia: true,
-                    onTap: guardando ? null : () => _elegirFoto(cubit),
+                    onTap: guardando ? null : () => _elegirFoto(context, cubit),
                   ),
                 ),
               ),
@@ -79,7 +88,7 @@ class FormularioPerfil extends StatelessWidget {
                   EnlaceTexto(
                     key: PerfilKeys.elegirFotoBoton,
                     texto: tieneFoto ? 'Cambiar foto' : 'Agregar foto (opcional)',
-                    onPressed: guardando ? null : () => _elegirFoto(cubit),
+                    onPressed: guardando ? null : () => _elegirFoto(context, cubit),
                   ),
                   if (datos.fotoNueva != null)
                     EnlaceTexto(
@@ -102,6 +111,8 @@ class FormularioPerfil extends StatelessWidget {
                 label: 'Nombre a mostrar',
                 hint: 'Ej. Ana López',
                 habilitado: !guardando,
+                // SEGURIDAD: solo letras, espacios, punto y guion.
+                filtros: FiltrosTexto.nombre,
               ),
               const SizedBox(height: 6),
               ValueListenableBuilder<TextEditingValue>(
