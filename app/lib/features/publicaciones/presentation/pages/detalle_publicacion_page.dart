@@ -22,6 +22,7 @@ import '../detalle_keys.dart';
 import '../widgets/etiqueta_publicacion.dart';
 import '../widgets/hoja_gestionar_publicacion.dart';
 import '../widgets/tarjeta_publicacion.dart';
+import '../widgets/visor_fotos.dart';
 
 /// Qué hacer cuando el Detalle descubre el estado actual de la publicación:
 /// [actual] es la publicación como está hoy, o `null` si ya se borró.
@@ -340,8 +341,29 @@ class _CarruselState extends State<_Carrusel> {
                           ),
                         ),
                 );
-                return i == 0 ? Hero(tag: widget.etiquetaHeroe, child: foto) : foto;
+                // Versión final: al tocar la foto se abre a pantalla completa con zoom.
+                final Widget tocable = GestureDetector(
+                  onTap: () => abrirVisorFotos(context, urls: urls, inicial: i),
+                  child: foto,
+                );
+                return i == 0 ? Hero(tag: widget.etiquetaHeroe, child: tocable) : tocable;
               },
+            ),
+          // Versión final: aviso de que la foto se puede ver en grande.
+          if (urls.isNotEmpty)
+            Positioned(
+              left: 12,
+              top: 12,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColores.primario.withValues(alpha: 0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.zoom_out_map_rounded, size: 18, color: AppColores.sobrePrimario),
+                ),
+              ),
             ),
           // Rediseño: puntos que indican la foto actual.
           if (urls.length > 1)
