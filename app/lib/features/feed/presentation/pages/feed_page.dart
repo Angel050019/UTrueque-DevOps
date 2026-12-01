@@ -498,10 +498,10 @@ class _BotonFiltros extends StatelessWidget {
         child: InkWell(
           key: FeedKeys.filtrosBoton,
           onTap: onTap,
-          child: SizedBox(
+          child: const SizedBox(
             width: 50,
             height: 50,
-            child: const Icon(Icons.tune_rounded, color: AppColores.primario),
+            child: Icon(Icons.tune_rounded, color: AppColores.primario),
           ),
         ),
       ),
