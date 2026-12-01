@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,6 +23,7 @@ import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/registro_page.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
 import 'features/chat/data/datasources/chat_remote_datasource.dart';
+import 'features/chat/data/datasources/mensajes_tiempo_real.dart';
 import 'features/chat/data/repositories/chat_repository_impl.dart';
 import 'features/chat/domain/repositories/chat_repository.dart';
 import 'features/chat/domain/usecases/enviar_mensaje.dart';
@@ -42,6 +45,8 @@ import 'features/encuentros/domain/usecases/obtener_encuentros.dart';
 import 'features/encuentros/presentation/cubit/encuentros_cubit.dart';
 import 'features/feed/presentation/cubit/feed_cubit.dart';
 import 'features/feed/presentation/pages/feed_page.dart';
+import 'features/notificaciones/data/notificaciones_sistema.dart';
+import 'features/notificaciones/presentation/servicio_avisos.dart';
 import 'features/perfil/data/datasources/perfil_remote_datasource.dart';
 import 'features/perfil/data/repositories/perfil_repository_impl.dart';
 import 'features/perfil/domain/repositories/perfil_repository.dart';
@@ -94,9 +99,39 @@ Future<void> main() async {
     authOptions: FlutterAuthClientOptions(localStorage: AlmacenSesionSeguro()),
   );
 
+  // HU-10: notificaciones de mensajes nuevos mientras la app está abierta
+  // o en segundo plano. Escucha solo mientras hay sesión.
+  await _iniciarAvisos();
+
   // HU-06: una sola instancia para toda la app. Avisa al Feed y a "Mis
   // publicaciones" cuando una publicación cambia o se borra.
   runApp(UTruequeApp(avisosPublicaciones: AvisosPublicaciones()));
+}
+
+Future<void> _iniciarAvisos() async {
+  final SupabaseClient client = Supabase.instance.client;
+  final ServicioAvisos avisos = ServicioAvisos(MensajesRealtimeSupabase(client), NotificacionesLocales());
+  try {
+    await avisos.preparar();
+  } catch (_) {
+    // Si el celular no deja preparar las notificaciones, la app sigue igual.
+    return;
+  }
+  Future<void> segunSesion(Session? sesion) async {
+    try {
+      if (sesion == null) {
+        await avisos.detener();
+      } else {
+        await avisos.iniciar(sesion.user.id);
+      }
+    } catch (_) {
+      // Las notificaciones son un extra: un fallo aquí no tumba la app.
+    }
+  }
+
+  // Sin await: si Android pide el permiso, la app ya se ve detrás.
+  unawaited(segunSesion(client.auth.currentSession));
+  client.auth.onAuthStateChange.listen((cambio) => segunSesion(cambio.session));
 }
 
 class UTruequeApp extends StatelessWidget {

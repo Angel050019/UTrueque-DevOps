@@ -30,6 +30,8 @@ dependencies:
   # Sprint 10: API de terceros (Google Books / Open Library) y sesión cifrada.
   http: ^1.6.0
   flutter_secure_storage: ^9.2.4
+  # Sprint 10 · HU-10: notificaciones locales (Android).
+  flutter_local_notifications: ^20.1.0
 
   # Utilidades
   cupertino_icons: ^1.0.8

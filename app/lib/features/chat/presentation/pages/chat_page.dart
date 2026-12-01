@@ -10,6 +10,7 @@ import '../../../../core/widgets/aviso_pantalla.dart';
 import '../../../../core/widgets/filtros_texto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../encuentros/domain/entities/encuentro.dart';
+import '../../../notificaciones/presentation/servicio_avisos.dart';
 import '../../../encuentros/presentation/cubit/encuentros_cubit.dart';
 import '../../../encuentros/presentation/cubit/encuentros_state.dart';
 import '../../../encuentros/presentation/encuentro_keys.dart';
@@ -65,9 +66,19 @@ class _ChatPageState extends State<ChatPage> {
   static const MensajeValidator _validador = MensajeValidator();
 
   final TextEditingController _texto = TextEditingController();
+  late final String _conversacionId;
+
+  @override
+  void initState() {
+    super.initState();
+    // HU-10: mientras este chat está abierto no se notifican sus mensajes.
+    _conversacionId = context.read<ChatCubit>().state.conversacion.id;
+    ServicioAvisos.chatAbierto = _conversacionId;
+  }
 
   @override
   void dispose() {
+    if (ServicioAvisos.chatAbierto == _conversacionId) ServicioAvisos.chatAbierto = null;
     _texto.dispose();
     super.dispose();
   }
