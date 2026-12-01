@@ -126,7 +126,6 @@ class AppTheme {
         displayColor: AppColores.texto,
       ),
       // Rediseño: todas las pantallas entran deslizándose y apareciendo.
-      // En iPhone se conserva la del sistema (permite regresar deslizando).
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: TransicionUTrueque(),
@@ -134,7 +133,7 @@ class AppTheme {
           TargetPlatform.linux: TransicionUTrueque(),
           TargetPlatform.windows: TransicionUTrueque(),
           TargetPlatform.macOS: TransicionUTrueque(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: TransicionUTrueque(),
         },
       ),
     );
