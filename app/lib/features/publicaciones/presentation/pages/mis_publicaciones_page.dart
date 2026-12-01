@@ -8,6 +8,7 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/aviso_pantalla.dart';
+import '../../../../core/widgets/esqueleto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/publicacion.dart';
 import '../avisos_publicaciones.dart';
@@ -193,11 +194,12 @@ class _MisPublicacionesPageState extends State<MisPublicacionesPage> {
         ),
       );
     }
-    return const Center(
-      child: CircularProgressIndicator(
-        key: MisPublicacionesKeys.cargando,
-        color: AppColores.primario,
-      ),
+    // Rediseño: esqueleto de tarjetas en lugar del círculo girando.
+    return const ListaEsqueleto(
+      key: MisPublicacionesKeys.cargando,
+      elemento: EsqueletoTarjeta(),
+      separacion: 12,
+      padding: EdgeInsets.symmetric(horizontal: AppMedidas.margen),
     );
   }
 }

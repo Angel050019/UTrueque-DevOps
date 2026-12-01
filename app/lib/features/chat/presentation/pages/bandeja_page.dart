@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formato_fecha.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/aviso_pantalla.dart';
+import '../../../../core/widgets/esqueleto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/conversacion.dart';
 import '../chat_keys.dart';
@@ -107,7 +108,14 @@ class BandejaPage extends StatelessWidget {
         ),
       );
     }
-    return const Center(child: CircularProgressIndicator(key: BandejaKeys.cargando, color: AppColores.primario));
+    // Rediseño: esqueleto de conversaciones en lugar del círculo girando.
+    return const ListaEsqueleto(
+      key: BandejaKeys.cargando,
+      elemento: EsqueletoConversacion(),
+      cantidad: 7,
+      separacion: 0,
+      padding: EdgeInsets.symmetric(vertical: 8),
+    );
   }
 }
 

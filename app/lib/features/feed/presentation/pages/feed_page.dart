@@ -9,6 +9,7 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/aviso_pantalla.dart';
+import '../../../../core/widgets/esqueleto.dart';
 import '../../../../core/widgets/filtros_texto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../auth/domain/entities/usuario.dart';
@@ -605,12 +606,8 @@ class _ListaFeed extends StatelessWidget {
             ),
           );
         }
-        return const Center(
-          child: CircularProgressIndicator(
-            key: FeedKeys.cargando,
-            color: AppColores.primario,
-          ),
-        );
+        // Rediseño: esqueleto de tarjetas en lugar del círculo girando.
+        return const ListaEsqueleto(key: FeedKeys.cargando, elemento: EsqueletoTarjeta());
       },
     );
   }

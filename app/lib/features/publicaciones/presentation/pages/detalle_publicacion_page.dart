@@ -7,6 +7,7 @@ import '../../../../core/utils/formato_fecha.dart';
 import '../../../../core/utils/formato_precio.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/aviso_pantalla.dart';
+import '../../../../core/widgets/esqueleto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../chat/presentation/contactar_vendedor.dart';
 import '../../../perfil/presentation/widgets/avatar_perfil.dart';
@@ -346,28 +347,56 @@ class _Cargando extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Widget indicador = CircularProgressIndicator(
-      key: DetalleKeys.cargando,
-      color: AppColores.primario,
-    );
     final String? url = portadaUrl;
-    if (url == null) return const Center(child: indicador);
-    return Column(
-      children: [
-        AspectRatio(
-          aspectRatio: 1,
-          child: Hero(
-            tag: etiquetaHeroe,
-            child: Image.network(
-              url,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              errorBuilder: (context, error, stackTrace) => const ColoredBox(color: AppColores.primarioSuave),
+    // Rediseño: la portada (si se abrió desde una tarjeta) y el esqueleto
+    // del título, el precio y la descripción.
+    return Esqueleto(
+      key: DetalleKeys.cargando,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: url == null
+                ? const CajaEsqueleto(alto: double.infinity, radio: 0)
+                : Hero(
+                    tag: etiquetaHeroe,
+                    child: Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const ColoredBox(color: AppColores.primarioSuave),
+                    ),
+                  ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AppMedidas.margen, 18, AppMedidas.margen, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CajaEsqueleto(ancho: 90, alto: 24, radio: 999),
+                    SizedBox(width: 6),
+                    CajaEsqueleto(ancho: 80, alto: 24, radio: 999),
+                  ],
+                ),
+                SizedBox(height: 14),
+                CajaEsqueleto(alto: 22),
+                SizedBox(height: 8),
+                FractionallySizedBox(widthFactor: 0.4, child: CajaEsqueleto(alto: 22)),
+                SizedBox(height: 24),
+                CajaEsqueleto(alto: 12),
+                SizedBox(height: 8),
+                CajaEsqueleto(alto: 12),
+                SizedBox(height: 8),
+                FractionallySizedBox(widthFactor: 0.7, child: CajaEsqueleto(alto: 12)),
+              ],
             ),
           ),
-        ),
-        const Expanded(child: Center(child: indicador)),
-      ],
+        ],
+      ),
     );
   }
 }
