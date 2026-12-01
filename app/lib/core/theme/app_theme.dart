@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../animaciones/animaciones.dart';
+
 /// Paleta de UTrueque, tomada del logo (azul marino + menta).
 /// ÚNICO lugar donde se definen colores: si el diseño cambia, se cambia
 /// aquí y toda la app se actualiza. Los nombres coinciden con las
@@ -81,6 +83,18 @@ class AppTheme {
       textTheme: GoogleFonts.interTextTheme().apply(
         bodyColor: AppColores.texto,
         displayColor: AppColores.texto,
+      ),
+      // Rediseño: todas las pantallas entran deslizándose y apareciendo.
+      // En iPhone se conserva la del sistema (permite regresar deslizando).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: TransicionUTrueque(),
+          TargetPlatform.fuchsia: TransicionUTrueque(),
+          TargetPlatform.linux: TransicionUTrueque(),
+          TargetPlatform.windows: TransicionUTrueque(),
+          TargetPlatform.macOS: TransicionUTrueque(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
       ),
     );
   }
