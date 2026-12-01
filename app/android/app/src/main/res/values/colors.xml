@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- UTrueque: azul de la marca para el arranque (sin destello blanco). -->
+    <color name="utrueque_azul">#033B56</color>
+</resources>
