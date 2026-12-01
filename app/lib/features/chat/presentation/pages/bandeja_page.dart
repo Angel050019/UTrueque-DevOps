@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formato_fecha.dart';
 import '../../../../core/widgets/app_ui.dart';
@@ -94,15 +95,20 @@ class BandejaPage extends StatelessWidget {
         child: ListView.separated(
           key: BandejaKeys.lista,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          // Rediseño: cada conversación es una tarjeta, y entran escalonadas.
+          padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 8, AppMedidas.margen, 24),
           itemCount: state.conversaciones.length,
-          separatorBuilder: (context, _) => const Divider(height: 1, indent: 84, color: AppColores.borde),
+          separatorBuilder: (context, _) => const SizedBox(height: 10),
           itemBuilder: (context, i) {
             final Conversacion conversacion = state.conversaciones[i];
-            return _FilaConversacion(
-              conversacion: conversacion,
-              miId: cubit.miId,
-              onTap: () => _abrir(context, conversacion),
+            return Aparecer(
+              key: ValueKey<String>('aparecer-${conversacion.id}'),
+              orden: i < AppMovimiento.maximoEscalonados ? i : 0,
+              child: _FilaConversacion(
+                conversacion: conversacion,
+                miId: cubit.miId,
+                onTap: () => _abrir(context, conversacion),
+              ),
             );
           },
         ),
@@ -138,60 +144,93 @@ class _FilaConversacion extends StatelessWidget {
         : conversacion.ultimoAutorId == miId
             ? 'Tú: $ultimo'
             : ultimo;
-    return InkWell(
-      key: BandejaKeys.conversacion(conversacion.id),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppMedidas.margen, vertical: 10),
-        child: Row(
-          children: [
-            _Portada(url: conversacion.publicacionFotoUrl),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    // Rediseño: tarjeta con sombra; con mensajes sin leer se tiñe de menta
+    // con borde menta.
+    return Rebote(
+      escala: 0.98,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+          boxShadow: AppSombras.tarjeta,
+        ),
+        child: Material(
+          color: hayNoLeidos ? AppColores.acentoSuave : AppColores.superficie,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+            side: BorderSide(
+              color: hayNoLeidos ? AppColores.acento : AppColores.borde.withValues(alpha: 0.5),
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: BandejaKeys.conversacion(conversacion.id),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          conversacion.otroNombre,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTexto.subtitulo(size: 15),
+                  _Portada(url: conversacion.publicacionFotoUrl),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                conversacion.otroNombre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTexto.subtitulo(size: 15),
+                              ),
+                            ),
+                            Text(formatearMomento(conversacion.fechaOrden), style: AppTexto.cuerpo(size: 12)),
+                          ],
                         ),
-                      ),
-                      Text(formatearMomento(conversacion.fechaOrden), style: AppTexto.cuerpo(size: 12)),
-                    ],
-                  ),
-                  Text(
-                    '${conversacion.soyVendedor ? 'Tu publicación' : 'Te interesa'}: ${conversacion.tituloVisible}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTexto.cuerpo(size: 12),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          vistaPrevia,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTexto.cuerpo(
-                            size: 14,
-                            color: hayNoLeidos ? AppColores.texto : AppColores.textoSecundario,
-                            peso: hayNoLeidos ? FontWeight.w600 : FontWeight.w400,
-                          ),
+                        Row(
+                          children: [
+                            Icon(
+                              conversacion.soyVendedor ? Icons.sell_outlined : Icons.shopping_bag_outlined,
+                              size: 13,
+                              color: AppColores.primario,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                '${conversacion.soyVendedor ? 'Tu publicación' : 'Te interesa'}: ${conversacion.tituloVisible}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTexto.cuerpo(size: 12, color: AppColores.primario),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      GloboNoLeidos(key: BandejaKeys.noLeidos(conversacion.id), cantidad: conversacion.noLeidos),
-                    ],
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                vistaPrevia,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTexto.cuerpo(
+                                  size: 14,
+                                  color: hayNoLeidos ? AppColores.texto : AppColores.textoSecundario,
+                                  peso: hayNoLeidos ? FontWeight.w600 : FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                            GloboNoLeidos(key: BandejaKeys.noLeidos(conversacion.id), cantidad: conversacion.noLeidos),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -213,8 +252,8 @@ class _Portada extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
       child: SizedBox(
-        width: 56,
-        height: 56,
+        width: 60,
+        height: 60,
         child: direccion == null
             ? sinFoto
             : Image.network(direccion, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => sinFoto),
