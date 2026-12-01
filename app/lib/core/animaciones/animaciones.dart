@@ -112,7 +112,8 @@ class _ReboteState extends State<Rebote> {
   bool _presionado = false;
 
   void _cambiar(bool presionado) {
-    if (!widget.activo || _presionado == presionado) return;
+    // Soltar siempre se atiende (el botón pudo desactivarse con el dedo encima).
+    if ((presionado && !widget.activo) || _presionado == presionado) return;
     setState(() => _presionado = presionado);
   }
 
@@ -123,7 +124,7 @@ class _ReboteState extends State<Rebote> {
       onPointerUp: (_) => _cambiar(false),
       onPointerCancel: (_) => _cambiar(false),
       child: AnimatedScale(
-        scale: _presionado ? widget.escala : 1,
+        scale: _presionado && widget.activo ? widget.escala : 1,
         duration: AppMovimiento.rapido,
         curve: _presionado ? Curves.easeOut : Curves.easeOutBack,
         child: widget.child,
