@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/routes/app_routes.dart';
+import '../../../../core/animaciones/animaciones.dart';
+import '../../../../core/animaciones/palomita_animada.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/etiqueta_precio.dart';
 import '../../../../core/utils/formato_precio.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/foto_articulo.dart';
@@ -65,34 +68,35 @@ class PublicacionConfirmadaPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 40, AppMedidas.margen, 24),
                 children: [
-                  Center(
-                    child: Container(
-                      width: 96,
-                      height: 96,
-                      decoration: const BoxDecoration(
-                        color: AppColores.acentoSuave,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.check_rounded, size: 56, color: AppColores.primario),
+                  // Rediseño: palomita animada de "¡Listo!".
+                  const Center(child: PalomitaAnimada()),
+                  const SizedBox(height: 4),
+                  Aparecer(
+                    orden: 3,
+                    child: Text(
+                      'Tu publicación está activa',
+                      textAlign: TextAlign.center,
+                      style: AppTexto.titulo(size: 24),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Tu publicación está activa',
-                    textAlign: TextAlign.center,
-                    style: AppTexto.titulo(size: 24),
-                  ),
                   const SizedBox(height: 8),
-                  Text(
-                    '¡Perfecto! Tus compañeros de la UTSJR ya pueden ver tu artículo en el Feed.',
-                    textAlign: TextAlign.center,
-                    style: AppTexto.cuerpo(),
+                  Aparecer(
+                    orden: 4,
+                    child: Text(
+                      '¡Perfecto! Tus compañeros de la UTSJR ya pueden ver tu artículo en el Feed.',
+                      textAlign: TextAlign.center,
+                      style: AppTexto.cuerpo(),
+                    ),
                   ),
                   const SizedBox(height: 28),
-                  _TarjetaConfirmacion(
-                    publicacion: publicacion,
-                    portada: portada,
-                    categoriaNombre: categoriaNombre,
+                  Aparecer(
+                    orden: 6,
+                    desplazamiento: 30,
+                    child: _TarjetaConfirmacion(
+                      publicacion: publicacion,
+                      portada: portada,
+                      categoriaNombre: categoriaNombre,
+                    ),
                   ),
                 ],
               ),
@@ -196,17 +200,8 @@ class _TarjetaConfirmacion extends StatelessWidget {
                   style: AppTexto.subtitulo(size: 17),
                 ),
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColores.acentoSuave,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _precioOModalidad,
-                    style: AppTexto.cuerpo(size: 13, color: AppColores.primario, peso: FontWeight.w700),
-                  ),
-                ),
+                // Rediseño (versión final): la etiqueta de trueque.
+                EtiquetaPrecio(texto: _precioOModalidad),
               ],
             ),
           ),

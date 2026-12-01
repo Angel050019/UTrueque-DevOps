@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -82,12 +83,14 @@ class _LoginPageState extends State<LoginPage> {
                               hint: 'tu.nombre@utsjr.edu.mx',
                               tipoTeclado: TextInputType.emailAddress,
                               filtros: FiltrosTexto.correo,
+                              icono: Icons.alternate_email_rounded,
                             ),
                             const SizedBox(height: 18),
                             AppTextField(
                               controller: _contrasenaController,
                               label: 'Contraseña',
                               esContrasena: true,
+                              icono: Icons.lock_outline_rounded,
                             ),
                             Align(
                               alignment: Alignment.centerRight,
@@ -104,6 +107,8 @@ class _LoginPageState extends State<LoginPage> {
                               cargando: cargando,
                               onPressed: _iniciarSesion,
                             ),
+                            const SizedBox(height: 28),
+                            const _SelloComunidad(),
                           ],
                         ),
                       ),
@@ -142,30 +147,103 @@ class _EncabezadoLogin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColores.primario,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
+    // Rediseño: degradado de la marca, círculos decorativos como en el
+    // splash y el logo sobre una "pastilla" translúcida.
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(36),
+        bottomRight: Radius.circular(36),
+      ),
+      child: Container(
+        decoration: const BoxDecoration(gradient: AppColores.degradado),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -70,
+              right: -90,
+              child: _Circulo(diametro: 240, color: AppColores.sobrePrimario.withValues(alpha: 0.06)),
+            ),
+            Positioned(
+              bottom: -50,
+              right: 40,
+              child: _Circulo(diametro: 120, color: AppColores.acento.withValues(alpha: 0.16)),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                28,
+                MediaQuery.paddingOf(context).top + 28,
+                28,
+                40,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AppLogo(ancho: 150),
+                  const SizedBox(height: 24),
+                  Aparecer(
+                    child: Text('¡Hola de nuevo!', style: AppTexto.titulo(color: AppColores.sobrePrimario)),
+                  ),
+                  const SizedBox(height: 6),
+                  Aparecer(
+                    orden: 2,
+                    child: Text(
+                      'Inicia sesión con tu correo institucional',
+                      style: AppTexto.cuerpo(color: AppColores.sobrePrimario.withValues(alpha: 0.85)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      padding: EdgeInsets.fromLTRB(
-        28,
-        MediaQuery.paddingOf(context).top + 32,
-        28,
-        36,
+    );
+  }
+}
+
+class _Circulo extends StatelessWidget {
+  const _Circulo({required this.diametro, required this.color});
+
+  final double diametro;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: diametro,
+      height: diametro,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    );
+  }
+}
+
+/// Rediseño: recuerda por qué UTrueque es seguro (solo la comunidad UTSJR).
+class _SelloComunidad extends StatelessWidget {
+  const _SelloComunidad();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColores.acentoSuave,
+        borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+        border: Border.all(color: AppColores.acento.withValues(alpha: 0.6)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          const AppLogo(ancho: 160),
-          const SizedBox(height: 20),
-          Text('¡Hola de nuevo!', style: AppTexto.titulo(color: AppColores.sobrePrimario)),
-          const SizedBox(height: 4),
-          Text(
-            'Inicia sesión con tu correo institucional',
-            style: AppTexto.cuerpo(color: AppColores.sobrePrimario.withValues(alpha: 0.85)),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(color: AppColores.superficie, shape: BoxShape.circle),
+            child: const Icon(Icons.verified_user_rounded, color: AppColores.primario, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Solo estudiantes con correo @utsjr.edu.mx. Compra, vende e intercambia con tu comunidad.',
+              style: AppTexto.cuerpo(size: 13, color: AppColores.texto),
+            ),
           ),
         ],
       ),

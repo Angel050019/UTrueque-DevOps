@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- UTrueque: pantalla de arranque de Android 12+ con el azul de la
+         marca y el ícono de la app (sin fondo blanco). -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/utrueque_azul</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/utrueque_azul</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/utrueque_azul</item>
+    </style>
+</resources>

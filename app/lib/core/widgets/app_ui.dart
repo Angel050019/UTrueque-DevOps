@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
@@ -55,9 +56,10 @@ class BarraSuperior extends StatelessWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => Navigator.of(context).maybePop(),
+                // Auditoría: área táctil de 48×48 (mínimo de Android).
                 child: SizedBox(
-                  width: 40,
-                  height: 40,
+                  width: 48,
+                  height: 48,
                   child: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: colorTexto),
                 ),
               ),
@@ -86,7 +88,7 @@ class EnlaceTexto extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: color ?? AppColores.primario,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        minimumSize: const Size(0, 36),
+        minimumSize: const Size(48, 48),
         textStyle: AppTexto.subtitulo(size: 14),
       ),
       child: Text(texto),
@@ -97,25 +99,45 @@ class EnlaceTexto extends StatelessWidget {
 /// Muestra un mensaje flotante en la parte de abajo.
 /// [icono] cambia el ícono de la izquierda (por defecto: palomita, o el de
 /// error si [esError]).
+///
+/// Versión final: azul de la marca con ícono menta para lo que salió bien
+/// y rojo oscuro para los errores, con una vibración corta (más marcada en
+/// los errores) para que se sienta además de verse.
 void mostrarMensaje(
   BuildContext context,
   String texto, {
   bool esError = false,
   IconData? icono,
 }) {
+  if (esError) {
+    HapticFeedback.mediumImpact();
+  } else {
+    HapticFeedback.lightImpact();
+  }
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColores.texto,
+        backgroundColor: esError ? AppColores.errorOscuro : AppColores.primario,
+        elevation: 6,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         content: Row(
           children: [
-            Icon(
-              icono ?? (esError ? Icons.error_rounded : Icons.check_circle_rounded),
-              color: esError ? AppColores.errorSuave : AppColores.acento,
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: esError ? AppColores.sobrePrimario.withValues(alpha: 0.16) : AppColores.acento,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icono ?? (esError ? Icons.error_outline_rounded : Icons.check_rounded),
+                size: 20,
+                color: esError ? AppColores.sobrePrimario : AppColores.primario,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

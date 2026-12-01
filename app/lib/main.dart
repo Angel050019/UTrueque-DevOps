@@ -108,9 +108,17 @@ Future<void> main() async {
   runApp(UTruequeApp(avisosPublicaciones: AvisosPublicaciones()));
 }
 
+/// HU-10: navegador de la app, para abrir los mensajes al tocar una
+/// notificación.
+final GlobalKey<NavigatorState> navegadorApp = GlobalKey<NavigatorState>();
+
 Future<void> _iniciarAvisos() async {
   final SupabaseClient client = Supabase.instance.client;
-  final ServicioAvisos avisos = ServicioAvisos(MensajesRealtimeSupabase(client), NotificacionesLocales());
+  final ServicioAvisos avisos = ServicioAvisos(
+    MensajesRealtimeSupabase(client),
+    // Al tocar la notificación se abren los mensajes.
+    NotificacionesLocales(alTocar: () => navegadorApp.currentState?.pushNamed(AppRoutes.mensajes)),
+  );
   try {
     await avisos.preparar();
   } catch (_) {
@@ -205,6 +213,7 @@ class UTruequeApp extends StatelessWidget {
           cerrarSesion: CerrarSesion(authRepository),
         ),
         child: MaterialApp(
+          navigatorKey: navegadorApp,
           title: 'UTrueque',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.claro,
@@ -268,7 +277,7 @@ class UTruequeApp extends StatelessWidget {
                   idPublicacion: args.id,
                   idUsuarioActual: authRepository.usuarioActual?.id,
                 )..cargar(),
-                child: DetallePublicacionPage(alCambiar: args.alCambiar),
+                child: DetallePublicacionPage(alCambiar: args.alCambiar, portadaUrl: args.portadaUrl),
               );
             },
             // HU-06: Gestión de "Mis publicaciones"

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// HU-10: lo que la app necesita de las notificaciones del celular. Está
@@ -17,10 +18,21 @@ abstract class NotificacionesSistema {
 /// Notificaciones locales de Android con flutter_local_notifications.
 /// En Chrome no hace nada (el paquete no funciona en web).
 class NotificacionesLocales implements NotificacionesSistema {
-  NotificacionesLocales([FlutterLocalNotificationsPlugin? plugin])
+  NotificacionesLocales({FlutterLocalNotificationsPlugin? plugin, this.alTocar})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+
+  /// Versión final: qué hacer cuando el estudiante toca la notificación
+  /// (abrir sus mensajes).
+  final VoidCallback? alTocar;
+
+  /// Ícono pequeño de la barra de estado: "UT" en blanco (Android exige un
+  /// ícono de una sola tinta; con el ícono a color se veía un cuadro gris).
+  static const String iconoPequeno = '@drawable/ic_notificacion';
+
+  /// Azul de la marca para el ícono y el nombre de la app en la notificación.
+  static const Color colorMarca = Color(0xFF033B56);
   bool _lista = false;
 
   static const String canalId = 'utrueque_mensajes';
@@ -32,7 +44,8 @@ class NotificacionesLocales implements NotificacionesSistema {
   Future<void> inicializar() async {
     if (!_soportado || _lista) return;
     await _plugin.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+      settings: const InitializationSettings(android: AndroidInitializationSettings(iconoPequeno)),
+      onDidReceiveNotificationResponse: (_) => alTocar?.call(),
     );
     _lista = true;
   }
@@ -52,13 +65,18 @@ class NotificacionesLocales implements NotificacionesSistema {
       id: id,
       title: titulo,
       body: cuerpo,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           canalId,
           canalNombre,
           channelDescription: 'Avisos de mensajes nuevos y del punto de encuentro',
           importance: Importance.high,
           priority: Priority.high,
+          icon: iconoPequeno,
+          color: colorMarca,
+          category: AndroidNotificationCategory.message,
+          // El mensaje completo al expandir la notificación.
+          styleInformation: BigTextStyleInformation(cuerpo),
         ),
       ),
     );

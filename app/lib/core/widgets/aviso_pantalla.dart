@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../animaciones/animaciones.dart';
 import '../theme/app_theme.dart';
 
 /// Pantalla de aviso a pantalla completa: ícono en círculo, título, texto y
@@ -34,22 +35,39 @@ class AvisoPantalla extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: margen,
       children: [
+        // Rediseño: el ícono entra con rebote sobre dos círculos (azul y menta)
+        // y el texto y el botón aparecen después.
         Center(
-          child: Container(
-            width: 112,
-            height: 112,
-            decoration: const BoxDecoration(
-              color: AppColores.primarioSuave,
-              shape: BoxShape.circle,
+          child: IconoAnimado(
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: const BoxDecoration(color: AppColores.acentoSuave, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: Container(
+                width: 104,
+                height: 104,
+                decoration: BoxDecoration(
+                  color: AppColores.primarioSuave,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColores.superficie, width: 4),
+                ),
+                child: Icon(icono, size: 48, color: AppColores.primario),
+              ),
             ),
-            child: Icon(icono, size: 52, color: AppColores.primario),
           ),
         ),
-        const SizedBox(height: 16),
-        Text(titulo, textAlign: TextAlign.center, style: AppTexto.subtitulo(size: 18)),
+        const SizedBox(height: 18),
+        Aparecer(
+          orden: 2,
+          child: Text(titulo, textAlign: TextAlign.center, style: AppTexto.subtitulo(size: 18)),
+        ),
         const SizedBox(height: 8),
-        Text(texto, textAlign: TextAlign.center, style: AppTexto.cuerpo(size: 14)),
-        if (boton != null) ...[const SizedBox(height: 20), boton],
+        Aparecer(
+          orden: 3,
+          child: Text(texto, textAlign: TextAlign.center, style: AppTexto.cuerpo(size: 14)),
+        ),
+        if (boton != null) ...[const SizedBox(height: 20), Aparecer(orden: 5, child: boton)],
       ],
     );
   }

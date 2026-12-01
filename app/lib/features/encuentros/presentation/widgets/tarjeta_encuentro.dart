@@ -79,7 +79,7 @@ class TarjetaEncuentro extends StatelessWidget {
 
     final bool apagada = mensaje.tipo == TipoMensaje.rechazado || mensaje.tipo == TipoMensaje.cancelado;
     final Color colorTema = _esConfirmacion
-        ? const Color(0xFF1E8A55)
+        ? AppColores.exito
         : apagada
             ? AppColores.textoSecundario
             : AppColores.primario;
@@ -291,7 +291,7 @@ class AvisoEncuentroConfirmado extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.verified_rounded, color: Color(0xFF1E8A55), size: 22),
+          const Icon(Icons.verified_rounded, color: AppColores.exito, size: 22),
         ],
       ),
     );

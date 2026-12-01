@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formato_fecha.dart';
@@ -259,6 +260,13 @@ class _ChatPageState extends State<ChatPage> {
         padding: const EdgeInsets.symmetric(horizontal: AppMedidas.margen, vertical: 12),
         // Una fila extra arriba: cargando anteriores o su error.
         itemCount: mensajes.length + 1,
+        // Rediseño: cada mensaje conserva su estado al llegar uno nuevo, así
+        // solo se anima el que acaba de llegar.
+        findChildIndexCallback: (key) {
+          if (key is! ValueKey<String>) return null;
+          final int indice = mensajes.indexWhere((m) => 'mensaje-${m.id}' == key.value);
+          return indice < 0 ? null : mensajes.length - 1 - indice;
+        },
         itemBuilder: (context, i) {
           if (i == mensajes.length) return _InicioDeLista(state: state, onReintentar: cubit.cargarAnteriores);
           final int indice = mensajes.length - 1 - i;
@@ -266,10 +274,18 @@ class _ChatPageState extends State<ChatPage> {
           final Mensaje? anterior = indice > 0 ? mensajes[indice - 1] : null;
           final bool otroDia = anterior == null || !_mismoDia(anterior.creadoEn, mensaje.creadoEn);
           final Widget elemento = _elemento(context, state, encuentros, mensaje, anterior, otroDia);
-          if (!otroDia) return elemento;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [_SeparadorDia(fecha: mensaje.creadoEn), elemento],
+          final Widget fila = otroDia
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [_SeparadorDia(fecha: mensaje.creadoEn), elemento],
+                )
+              : elemento;
+          // Rediseño: los mensajes recién llegados entran con una animación;
+          // los del historial aparecen quietos.
+          final bool reciente = DateTime.now().difference(mensaje.creadoEn).inSeconds.abs() < 15;
+          return KeyedSubtree(
+            key: ValueKey<String>('mensaje-${mensaje.id}'),
+            child: reciente ? _EntradaMensaje(esMio: mensaje.esDe(cubit.miId), child: fila) : fila,
           );
         },
       ),
@@ -312,6 +328,37 @@ class _ChatPageState extends State<ChatPage> {
         anterior.autorId == mensaje.autorId &&
         mensaje.creadoEn.difference(anterior.creadoEn).inMinutes < 5;
     return BurbujaMensaje(mensaje: mensaje, esMio: mensaje.esDe(cubit.miId), continuacion: continuacion);
+  }
+}
+
+/// Rediseño: un mensaje nuevo crece desde su esquina (derecha si es mío,
+/// izquierda si es del otro) mientras sube y aparece.
+class _EntradaMensaje extends StatelessWidget {
+  const _EntradaMensaje({required this.esMio, required this.child});
+
+  final bool esMio;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sinAnimaciones(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutBack,
+      child: child,
+      builder: (context, valor, child) => Opacity(
+        opacity: valor.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, (1 - valor) * 14),
+          child: Transform.scale(
+            scale: 0.85 + 0.15 * valor,
+            alignment: esMio ? Alignment.bottomRight : Alignment.bottomLeft,
+            child: child,
+          ),
+        ),
+      ),
+    );
   }
 }
 

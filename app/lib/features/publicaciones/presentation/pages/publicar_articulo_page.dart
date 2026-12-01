@@ -186,7 +186,9 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
               AppMedidas.margen,
               AppMedidas.margen,
             ),
+            // Rediseño (versión final): el formulario va en tres pasos.
             children: [
+              const _Paso(numero: 1, titulo: 'Fotos'),
               SelectorFotos(
                 fotos: datos.fotos,
                 error: datos.errorDe(CampoPublicacion.fotos),
@@ -194,7 +196,8 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
                 onAgregar: () => _agregarFotos(cubit, datos.fotos.length),
                 onQuitar: cubit.quitarFoto,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 28),
+              const _Paso(numero: 2, titulo: 'Qué es'),
               if (!_editando) ...[
                 BuscadorIsbn(
                   habilitado: !enviando,
@@ -206,7 +209,9 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
                 key: PublicacionKeys.tituloField,
                 controller: _tituloController,
                 label: 'Título',
+                obligatorio: true,
                 hint: 'Ej. Calculadora Casio fx-991',
+                icono: Icons.short_text_rounded,
                 habilitado: !enviando,
                 // SEGURIDAD: solo los caracteres permitidos.
                 filtros: FiltrosTexto.titulo,
@@ -218,6 +223,7 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
                 key: PublicacionKeys.descripcionField,
                 controller: _descripcionController,
                 label: 'Descripción',
+                obligatorio: true,
                 hint: 'Estado, edición, detalles que deba saber quien lo reciba…',
                 lineas: 4,
                 habilitado: !enviando,
@@ -233,7 +239,8 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
                 habilitado: !enviando,
                 onChanged: cubit.seleccionarCategoria,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 28),
+              const _Paso(numero: 3, titulo: 'Cómo lo ofreces'),
               SelectorModalidad(
                 seleccionada: datos.modalidad,
                 error: datos.errorDe(CampoPublicacion.modalidad),
@@ -246,7 +253,9 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
                   key: PublicacionKeys.precioField,
                   controller: _precioController,
                   label: 'Precio',
+                  obligatorio: true,
                   hint: '0.00',
+                  icono: Icons.sell_outlined,
                   prefijo: r'$ ',
                   tipoTeclado: const TextInputType.numberWithOptions(decimal: true),
                   habilitado: !enviando,
@@ -260,15 +269,23 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
             ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 8, AppMedidas.margen, 16),
-            child: PrimaryButton(
-              key: PublicacionKeys.publicarBoton,
-              texto: _editando ? 'Guardar cambios' : 'Publicar artículo',
-              cargando: enviando,
-              onPressed: () => _publicar(cubit),
+        // Rediseño: barra blanca con sombra hacia arriba, como en el Detalle.
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            color: AppColores.superficie,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: AppSombras.barraInferior,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 14, AppMedidas.margen, 14),
+              child: PrimaryButton(
+                key: PublicacionKeys.publicarBoton,
+                texto: _editando ? 'Guardar cambios' : 'Publicar artículo',
+                cargando: enviando,
+                onPressed: () => _publicar(cubit),
+              ),
             ),
           ),
         ),
@@ -291,6 +308,38 @@ class _PublicarArticuloPageState extends State<PublicarArticuloPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Rediseño: encabezado de cada paso del formulario (número en un círculo
+/// menta y el nombre del paso). El orden sí es una secuencia: fotos, datos
+/// y forma de ofrecerlo.
+class _Paso extends StatelessWidget {
+  const _Paso({required this.numero, required this.titulo});
+
+  final int numero;
+  final String titulo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: AppColores.acento, shape: BoxShape.circle),
+            child: Text('$numero', style: AppTexto.subtitulo(size: 14, color: AppColores.primario)),
+          ),
+          const SizedBox(width: 10),
+          Text(titulo, style: AppTexto.subtitulo(size: 17)),
+          const SizedBox(width: 12),
+          const Expanded(child: Divider(color: AppColores.borde, thickness: 1)),
+        ],
       ),
     );
   }

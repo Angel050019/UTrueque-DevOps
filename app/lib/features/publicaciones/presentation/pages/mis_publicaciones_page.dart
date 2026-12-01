@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/aviso_pantalla.dart';
+import '../../../../core/widgets/esqueleto.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/publicacion.dart';
 import '../avisos_publicaciones.dart';
@@ -62,6 +64,7 @@ class _MisPublicacionesPageState extends State<MisPublicacionesPage> {
       context,
       id: publicacion.id,
       alCambiar: context.read<MisPublicacionesCubit>().sincronizar,
+      portadaUrl: publicacion.portadaUrl,
     );
   }
 
@@ -176,21 +179,27 @@ class _MisPublicacionesPageState extends State<MisPublicacionesPage> {
                 return _FinDeLista(state: state, onReintentar: cubit.cargarMas);
               }
               final Publicacion publicacion = state.publicaciones[i];
-              return _MiPublicacion(
-                publicacion: publicacion,
-                onAbrir: () => _abrirDetalle(context, publicacion),
-                onGestionar: () => gestionarPublicacion(context, publicacion),
+              // Rediseño: las primeras tarjetas entran una tras otra.
+              return Aparecer(
+                key: ValueKey<String>('aparecer-${publicacion.id}'),
+                orden: i < AppMovimiento.maximoEscalonados ? i : 0,
+                child: _MiPublicacion(
+                  publicacion: publicacion,
+                  onAbrir: () => _abrirDetalle(context, publicacion),
+                  onGestionar: () => gestionarPublicacion(context, publicacion),
+                ),
               );
             },
           ),
         ),
       );
     }
-    return const Center(
-      child: CircularProgressIndicator(
-        key: MisPublicacionesKeys.cargando,
-        color: AppColores.primario,
-      ),
+    // Rediseño: esqueleto de tarjetas en lugar del círculo girando.
+    return const ListaEsqueleto(
+      key: MisPublicacionesKeys.cargando,
+      elemento: EsqueletoTarjeta(),
+      separacion: 12,
+      padding: EdgeInsets.symmetric(horizontal: AppMedidas.margen),
     );
   }
 }
