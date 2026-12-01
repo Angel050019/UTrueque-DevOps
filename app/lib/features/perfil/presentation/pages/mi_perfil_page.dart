@@ -85,9 +85,14 @@ class MiPerfilPage extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
+                    // Rediseño (versión final): degradado de la marca con
+                    // esquinas redondeadas, como el Feed y el inicio de sesión.
                     Container(
                       height: _altoEncabezado,
-                      color: AppColores.primario,
+                      decoration: const BoxDecoration(
+                        gradient: AppColores.degradado,
+                        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+                      ),
                       child: const SafeArea(
                         bottom: false,
                         child: Align(
