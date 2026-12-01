@@ -33,6 +33,9 @@ class AppColores {
   /// borde anterior, D6E0E6, tenía 1.3:1 y el campo casi no se veía).
   static const Color bordeCampo = Color(0xFF7F909C);
 
+  /// Versión final: rojo oscuro de los avisos de error (blanco encima: 9.0:1).
+  static const Color errorOscuro = Color(0xFF8E1C1C);
+
   /// Auditoría: verde de "confirmado" con 5.4:1 sobre blanco (antes 4.4:1).
   static const Color exito = Color(0xFF18794A);
 

@@ -523,7 +523,11 @@ class _Chip extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            // Versión final: un "clic" al elegir un filtro.
+            HapticFeedback.selectionClick();
+            onTap();
+          },
           // Auditoría: el chip mide al menos 44 de alto para tocarlo fácil.
           child: Container(
             constraints: const BoxConstraints(minHeight: 44),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../animaciones/animaciones.dart';
 import '../theme/app_theme.dart';
@@ -35,7 +36,13 @@ class PrimaryButton extends StatelessWidget {
           boxShadow: activo ? AppSombras.boton : const <BoxShadow>[],
         ),
         child: ElevatedButton(
-          onPressed: cargando ? null : onPressed,
+          // Versión final: vibración corta al tocar el botón principal.
+          onPressed: cargando || onPressed == null
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  onPressed!();
+                },
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
             foregroundColor: AppColores.sobrePrimario,
@@ -87,7 +94,12 @@ class SecondaryButton extends StatelessWidget {
         width: double.infinity,
         height: AppMedidas.altoBoton,
         child: OutlinedButton(
-          onPressed: onPressed,
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onPressed!();
+                },
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColores.primario,
             backgroundColor: AppColores.superficie,

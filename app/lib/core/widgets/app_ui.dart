@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
@@ -98,25 +99,45 @@ class EnlaceTexto extends StatelessWidget {
 /// Muestra un mensaje flotante en la parte de abajo.
 /// [icono] cambia el ícono de la izquierda (por defecto: palomita, o el de
 /// error si [esError]).
+///
+/// Versión final: azul de la marca con ícono menta para lo que salió bien
+/// y rojo oscuro para los errores, con una vibración corta (más marcada en
+/// los errores) para que se sienta además de verse.
 void mostrarMensaje(
   BuildContext context,
   String texto, {
   bool esError = false,
   IconData? icono,
 }) {
+  if (esError) {
+    HapticFeedback.mediumImpact();
+  } else {
+    HapticFeedback.lightImpact();
+  }
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColores.texto,
+        backgroundColor: esError ? AppColores.errorOscuro : AppColores.primario,
+        elevation: 6,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         content: Row(
           children: [
-            Icon(
-              icono ?? (esError ? Icons.error_rounded : Icons.check_circle_rounded),
-              color: esError ? AppColores.errorSuave : AppColores.acento,
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: esError ? AppColores.sobrePrimario.withValues(alpha: 0.16) : AppColores.acento,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icono ?? (esError ? Icons.error_outline_rounded : Icons.check_rounded),
+                size: 20,
+                color: esError ? AppColores.sobrePrimario : AppColores.primario,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
