@@ -4,6 +4,7 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/animaciones/palomita_animada.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/etiqueta_precio.dart';
 import '../../../../core/utils/formato_precio.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/foto_articulo.dart';
@@ -199,17 +200,8 @@ class _TarjetaConfirmacion extends StatelessWidget {
                   style: AppTexto.subtitulo(size: 17),
                 ),
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColores.acentoSuave,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _precioOModalidad,
-                    style: AppTexto.cuerpo(size: 13, color: AppColores.primario, peso: FontWeight.w700),
-                  ),
-                ),
+                // Rediseño (versión final): la etiqueta de trueque.
+                EtiquetaPrecio(texto: _precioOModalidad),
               ],
             ),
           ),

@@ -9,6 +9,7 @@ import '../../../../core/utils/formato_precio.dart';
 import '../../../../core/widgets/app_ui.dart';
 import '../../../../core/widgets/aviso_pantalla.dart';
 import '../../../../core/widgets/esqueleto.dart';
+import '../../../../core/widgets/etiqueta_precio.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../chat/presentation/contactar_vendedor.dart';
 import '../../../perfil/presentation/widgets/avatar_perfil.dart';
@@ -212,19 +213,11 @@ class _Contenido extends StatelessWidget {
                   style: AppTexto.titulo(size: 22),
                 ),
                 const SizedBox(height: 10),
-                // Rediseño: el precio (o la modalidad) resalta en una pastilla.
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    gradient: AppColores.degradado,
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: AppSombras.boton,
-                  ),
-                  child: Text(
-                    _precioOModalidad,
-                    key: DetalleKeys.precioOModalidad,
-                    style: AppTexto.titulo(size: 18, color: AppColores.acento),
-                  ),
+                // Rediseño (versión final): el precio en la etiqueta de trueque.
+                EtiquetaPrecio(
+                  texto: _precioOModalidad,
+                  textoKey: DetalleKeys.precioOModalidad,
+                  grande: true,
                 ),
                 if (aviso != null) ...[
                   const SizedBox(height: 14),
@@ -301,7 +294,6 @@ class _Contenido extends StatelessWidget {
 }
 
 /// Carrusel con todas las fotos y el indicador "1 de N".
-// TODO(diseño): carrusel según Figma (puntos, esquinas, botón de regreso encima).
 class _Carrusel extends StatefulWidget {
   const _Carrusel({required this.urls, required this.etiquetaHeroe});
 
