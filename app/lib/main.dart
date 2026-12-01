@@ -268,7 +268,7 @@ class UTruequeApp extends StatelessWidget {
                   idPublicacion: args.id,
                   idUsuarioActual: authRepository.usuarioActual?.id,
                 )..cargar(),
-                child: DetallePublicacionPage(alCambiar: args.alCambiar),
+                child: DetallePublicacionPage(alCambiar: args.alCambiar, portadaUrl: args.portadaUrl),
               );
             },
             // HU-06: Gestión de "Mis publicaciones"

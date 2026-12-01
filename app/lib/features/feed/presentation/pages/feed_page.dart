@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_ui.dart';
@@ -500,6 +501,7 @@ class _ListaFeed extends StatelessWidget {
       id: publicacion.id,
       // Si al verla resulta que se vendió o se borró, se quita del Feed.
       alCambiar: context.read<FeedCubit>().sincronizar,
+      portadaUrl: publicacion.portadaUrl,
     );
   }
 
@@ -589,9 +591,14 @@ class _ListaFeed extends StatelessWidget {
                     return _FinDeLista(state: state, onReintentar: cubit.cargarMas);
                   }
                   final Publicacion publicacion = state.publicaciones[i];
-                  return TarjetaPublicacion(
-                    publicacion: publicacion,
-                    onTap: () => _abrirDetalle(context, publicacion),
+                  // Rediseño: las primeras tarjetas entran una tras otra.
+                  return Aparecer(
+                    key: ValueKey<String>('aparecer-${publicacion.id}'),
+                    orden: i < AppMovimiento.maximoEscalonados ? i : 0,
+                    child: TarjetaPublicacion(
+                      publicacion: publicacion,
+                      onTap: () => _abrirDetalle(context, publicacion),
+                    ),
                   );
                 },
               ),

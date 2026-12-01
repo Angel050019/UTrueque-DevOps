@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/animaciones/animaciones.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formato_precio.dart';
 import '../../domain/entities/modalidad.dart';
@@ -13,6 +14,10 @@ class TarjetaPublicacion extends StatelessWidget {
   const TarjetaPublicacion({super.key, required this.publicacion, this.onTap});
 
   static const double _ladoPortada = 96;
+
+  /// Rediseño: la portada "vuela" de la tarjeta al Detalle con esta
+  /// etiqueta (animación Hero). El Detalle usa la misma.
+  static String etiquetaPortada(String id) => 'portada-$id';
 
   final Publicacion publicacion;
 
@@ -34,65 +39,72 @@ class TarjetaPublicacion extends StatelessWidget {
       publicacion.duenoNombre,
     ].whereType<String>().join(' · ');
 
-    return Material(
-      key: PublicacionKeys.tarjeta(publicacion.id),
-      color: AppColores.superficie,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
-        side: const BorderSide(color: AppColores.borde),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
-                child: SizedBox(
-                  width: _ladoPortada,
-                  height: _ladoPortada,
-                  child: _Portada(url: publicacion.portadaUrl),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      publicacion.titulo,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTexto.subtitulo(size: 15),
+    return Rebote(
+      escala: 0.98,
+      activo: onTap != null,
+      child: Material(
+        key: PublicacionKeys.tarjeta(publicacion.id),
+        color: AppColores.superficie,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+          side: const BorderSide(color: AppColores.borde),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                Hero(
+                  tag: etiquetaPortada(publicacion.id),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppMedidas.radioCampo),
+                    child: SizedBox(
+                      width: _ladoPortada,
+                      height: _ladoPortada,
+                      child: _Portada(url: publicacion.portadaUrl),
                     ),
-                    if (detalle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        detalle,
-                        maxLines: 1,
+                        publicacion.titulo,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTexto.cuerpo(size: 12),
+                        style: AppTexto.subtitulo(size: 15),
+                      ),
+                      if (detalle.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          detalle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTexto.cuerpo(size: 12),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          EtiquetaPublicacion(
+                            texto: _textoModalidad,
+                            fondo: AppColores.primario,
+                            color: AppColores.sobrePrimario,
+                          ),
+                          EtiquetaPublicacion.estado(publicacion.estado),
+                        ],
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        EtiquetaPublicacion(
-                          texto: _textoModalidad,
-                          fondo: AppColores.primario,
-                          color: AppColores.sobrePrimario,
-                        ),
-                        EtiquetaPublicacion.estado(publicacion.estado),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -117,6 +129,15 @@ class _Portada extends StatelessWidget {
       direccion,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) => sinFoto,
+      // Rediseño: la foto aparece suavemente cuando termina de bajar.
+      frameBuilder: (context, child, cuadro, yaEstaba) => yaEstaba
+          ? child
+          : AnimatedOpacity(
+              opacity: cuadro == null ? 0 : 1,
+              duration: AppMovimiento.normal,
+              curve: AppMovimiento.entrada,
+              child: child,
+            ),
       loadingBuilder: (context, child, progreso) =>
           progreso == null ? child : const ColoredBox(color: AppColores.primarioSuave),
     );

@@ -18,6 +18,7 @@ import '../cubit/detalle_publicacion_state.dart';
 import '../detalle_keys.dart';
 import '../widgets/etiqueta_publicacion.dart';
 import '../widgets/hoja_gestionar_publicacion.dart';
+import '../widgets/tarjeta_publicacion.dart';
 
 /// Qué hacer cuando el Detalle descubre el estado actual de la publicación:
 /// [actual] es la publicación como está hoy, o `null` si ya se borró.
@@ -25,10 +26,14 @@ typedef AlCambiarPublicacion = void Function(String id, Publicacion? actual);
 
 /// Datos que recibe la ruta del Detalle.
 class DetallePublicacionArgs {
-  const DetallePublicacionArgs({required this.id, this.alCambiar});
+  const DetallePublicacionArgs({required this.id, this.alCambiar, this.portadaUrl});
 
   final String id;
   final AlCambiarPublicacion? alCambiar;
+
+  /// Rediseño: la portada que ya se ve en la tarjeta, para que "vuele" al
+  /// Detalle mientras se cargan los demás datos.
+  final String? portadaUrl;
 }
 
 /// Detalle de la publicación (HU-04, Escenarios 7 a 10).
@@ -41,20 +46,24 @@ class DetallePublicacionArgs {
 ///
 /// Solo dibuja el estado del [DetallePublicacionCubit].
 class DetallePublicacionPage extends StatelessWidget {
-  const DetallePublicacionPage({super.key, this.alCambiar});
+  const DetallePublicacionPage({super.key, this.alCambiar, this.portadaUrl});
 
   /// Avisa al Feed si la publicación cambió o se borró.
   final AlCambiarPublicacion? alCambiar;
+
+  /// Rediseño: portada que se muestra mientras carga (animación Hero).
+  final String? portadaUrl;
 
   /// Abre el Detalle de la publicación con ese [id].
   static Future<void> abrir(
     BuildContext context, {
     required String id,
     AlCambiarPublicacion? alCambiar,
+    String? portadaUrl,
   }) {
     return Navigator.of(context).pushNamed<void>(
       AppRoutes.detallePublicacion,
-      arguments: DetallePublicacionArgs(id: id, alCambiar: alCambiar),
+      arguments: DetallePublicacionArgs(id: id, alCambiar: alCambiar, portadaUrl: portadaUrl),
     );
   }
 
@@ -115,11 +124,9 @@ class DetallePublicacionPage extends StatelessWidget {
                 ),
               );
             } else {
-              contenido = const Center(
-                child: CircularProgressIndicator(
-                  key: DetalleKeys.cargando,
-                  color: AppColores.primario,
-                ),
+              contenido = _Cargando(
+                etiquetaHeroe: TarjetaPublicacion.etiquetaPortada(cubit.idPublicacion),
+                portadaUrl: portadaUrl,
               );
             }
             return Column(
@@ -160,7 +167,10 @@ class _Contenido extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        _Carrusel(urls: publicacion.fotosUrls),
+        _Carrusel(
+          urls: publicacion.fotosUrls,
+          etiquetaHeroe: TarjetaPublicacion.etiquetaPortada(publicacion.id),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppMedidas.margen, 18, AppMedidas.margen, 0),
           child: Column(
@@ -253,9 +263,12 @@ class _Contenido extends StatelessWidget {
 /// Carrusel con todas las fotos y el indicador "1 de N".
 // TODO(diseño): carrusel según Figma (puntos, esquinas, botón de regreso encima).
 class _Carrusel extends StatefulWidget {
-  const _Carrusel({required this.urls});
+  const _Carrusel({required this.urls, required this.etiquetaHeroe});
 
   final List<String> urls;
+
+  /// Rediseño: la primera foto recibe la portada que "vuela" desde el Feed.
+  final String etiquetaHeroe;
 
   @override
   State<_Carrusel> createState() => _CarruselState();
@@ -283,19 +296,22 @@ class _CarruselState extends State<_Carrusel> {
               key: DetalleKeys.carrusel,
               itemCount: urls.length,
               onPageChanged: (pagina) => setState(() => _actual = pagina),
-              itemBuilder: (context, i) => Image.network(
-                urls[i],
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => sinFoto,
-                loadingBuilder: (context, child, progreso) => progreso == null
-                    ? child
-                    : const ColoredBox(
-                        color: AppColores.primarioSuave,
-                        child: Center(
-                          child: CircularProgressIndicator(color: AppColores.primario),
+              itemBuilder: (context, i) {
+                final Widget foto = Image.network(
+                  urls[i],
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => sinFoto,
+                  loadingBuilder: (context, child, progreso) => progreso == null
+                      ? child
+                      : const ColoredBox(
+                          color: AppColores.primarioSuave,
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColores.primario),
+                          ),
                         ),
-                      ),
-              ),
+                );
+                return i == 0 ? Hero(tag: widget.etiquetaHeroe, child: foto) : foto;
+              },
             ),
           if (urls.length > 1)
             Positioned(
@@ -316,6 +332,42 @@ class _CarruselState extends State<_Carrusel> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Mientras carga el Detalle: la portada (si se abrió desde una tarjeta) y
+/// el indicador de carga debajo.
+class _Cargando extends StatelessWidget {
+  const _Cargando({required this.etiquetaHeroe, this.portadaUrl});
+
+  final String etiquetaHeroe;
+  final String? portadaUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    const Widget indicador = CircularProgressIndicator(
+      key: DetalleKeys.cargando,
+      color: AppColores.primario,
+    );
+    final String? url = portadaUrl;
+    if (url == null) return const Center(child: indicador);
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: Hero(
+            tag: etiquetaHeroe,
+            child: Image.network(
+              url,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              errorBuilder: (context, error, stackTrace) => const ColoredBox(color: AppColores.primarioSuave),
+            ),
+          ),
+        ),
+        const Expanded(child: Center(child: indicador)),
+      ],
     );
   }
 }
