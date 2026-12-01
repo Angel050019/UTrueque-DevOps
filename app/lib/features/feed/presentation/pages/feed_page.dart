@@ -289,6 +289,88 @@ class _FeedPageState extends State<FeedPage> {
   }
 }
 
+/// Versión final: aviso al inicio del Feed con lo que distingue a UTrueque:
+/// las entregas se hacen en un punto seguro dentro del campus (HU-08). Usa
+/// la foto aérea del campus de la UTSJR.
+class _AvisoEncuentroSeguro extends StatelessWidget {
+  const _AvisoEncuentroSeguro();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 104),
+      margin: const EdgeInsets.only(top: 2),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColores.acentoSuave,
+        borderRadius: BorderRadius.circular(AppMedidas.radioTarjeta),
+        border: Border.all(color: AppColores.acento),
+      ),
+      child: Stack(
+        children: [
+          // La foto del campus a la derecha, desvanecida hacia el texto.
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: 150,
+            child: ShaderMask(
+              shaderCallback: (rect) => const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: <Color>[Colors.transparent, Colors.black],
+                stops: <double>[0, 0.55],
+              ).createShader(rect),
+              blendMode: BlendMode.dstIn,
+              child: Image.asset(
+                'assets/images/mapa_utsjr.jpg',
+                fit: BoxFit.cover,
+                cacheWidth: (150 * MediaQuery.devicePixelRatioOf(context)).round(),
+                errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 130, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(color: AppColores.primario, shape: BoxShape.circle),
+                  child: const Icon(Icons.shield_rounded, color: AppColores.acento, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Entrega dentro del campus',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTexto.subtitulo(size: 15),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Desde el chat propón un punto de encuentro seguro de la UTSJR.',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTexto.cuerpo(size: 12, color: AppColores.texto),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Rediseño (versión final): banda azul de arriba del Feed, con el
 /// degradado de la marca, un círculo decorativo y esquinas redondeadas.
 class _BandaFeed extends StatelessWidget {
@@ -480,6 +562,7 @@ class _ChipsFiltros extends StatelessWidget {
           _Chip(
             key: FeedKeys.filtro('Todo'),
             texto: 'Todo',
+            icono: Icons.apps_rounded,
             activo: filtros.categoriaId == null,
             onTap: () => onCategoria(null),
           ),
@@ -487,6 +570,7 @@ class _ChipsFiltros extends StatelessWidget {
             _Chip(
               key: FeedKeys.filtro(categoria.nombre),
               texto: categoria.nombre,
+              icono: iconoDeCategoria(categoria.nombre),
               activo: filtros.categoriaId == categoria.id,
               onTap: () => onCategoria(categoria.id),
             ),
@@ -494,6 +578,19 @@ class _ChipsFiltros extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Versión final: cada categoría lleva su ícono, así se reconoce de un
+/// vistazo sin leer el nombre completo.
+IconData iconoDeCategoria(String nombre) {
+  final String n = nombre.toLowerCase();
+  if (n.contains('libro') || n.contains('apunte')) return Icons.menu_book_rounded;
+  if (n.contains('calculadora')) return Icons.calculate_rounded;
+  if (n.contains('bata') || n.contains('uniforme') || n.contains('ropa')) return Icons.checkroom_rounded;
+  if (n.contains('electr') || n.contains('comput')) return Icons.devices_rounded;
+  if (n.contains('herramienta') || n.contains('dibujo') || n.contains('diseño')) return Icons.architecture_rounded;
+  if (n.contains('material') || n.contains('proyecto')) return Icons.construction_rounded;
+  return Icons.category_rounded;
 }
 
 class _Chip extends StatelessWidget {
@@ -656,10 +753,13 @@ class _ListaFeed extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 // Espacio abajo para que el botón "Publicar" no tape la última.
                 padding: const EdgeInsets.only(bottom: 88),
-                // Una fila extra al final: cargando más, error o fin de la lista.
-                itemCount: state.publicaciones.length + 1,
+                // Una fila extra arriba (aviso del punto de encuentro) y otra al
+                // final: cargando más, error o fin de la lista.
+                itemCount: state.publicaciones.length + 2,
                 separatorBuilder: (context, _) => const SizedBox(height: 10),
-                itemBuilder: (context, i) {
+                itemBuilder: (context, fila) {
+                  if (fila == 0) return const Aparecer(child: _AvisoEncuentroSeguro());
+                  final int i = fila - 1;
                   if (i == state.publicaciones.length) {
                     return _FinDeLista(state: state, onReintentar: cubit.cargarMas);
                   }
