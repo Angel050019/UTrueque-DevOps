@@ -132,121 +132,146 @@ class _FeedPageState extends State<FeedPage> {
         icon: const Icon(Icons.add_rounded, color: AppColores.acento),
         label: Text('Publicar', style: AppTexto.subtitulo(size: 15, color: AppColores.sobrePrimario)),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppMedidas.margen),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-              Row(
+      // Rediseño (versión final): banda azul con el saludo y el buscador,
+      // como el inicio de sesión, el chat y el perfil.
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        // Íconos de la barra de estado en blanco sobre la banda azul.
+        value: SystemUiOverlayStyle.light,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _BandaFeed(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_cargado ? 'Hola, $nombre' : 'Hola', style: AppTexto.titulo(size: 24)),
-                        Text('¿Qué necesitas hoy?', style: AppTexto.cuerpo(size: 14)),
-                      ],
-                    ),
-                  ),
-                  // HU-07: bandeja de mensajes con el globo de no leídos.
-                  // TODO(diseño): ícono de mensajes según Figma.
-                  BlocBuilder<NoLeidosCubit, int>(
-                    builder: (context, noLeidos) => IconButton(
-                      key: FeedKeys.mensajesBoton,
-                      tooltip: 'Mensajes',
-                      onPressed: _irAMensajes,
-                      icon: Badge(
-                        isLabelVisible: noLeidos > 0,
-                        backgroundColor: Colors.transparent,
-                        padding: EdgeInsets.zero,
-                        offset: const Offset(8, -8),
-                        label: GloboNoLeidos(key: FeedKeys.mensajesGlobo, cantidad: noLeidos),
-                        child: const Icon(Icons.chat_bubble_outline_rounded, color: AppColores.primario, size: 26),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _cargado ? 'Hola, $nombre' : 'Hola',
+                              style: AppTexto.titulo(size: 24, color: AppColores.sobrePrimario),
+                            ),
+                            Text(
+                              '¿Qué necesitas hoy?',
+                              style: AppTexto.cuerpo(size: 14, color: AppColores.sobrePrimario.withValues(alpha: 0.8)),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Tooltip(
-                    message: 'Mi perfil',
-                    child: InkWell(
-                      key: FeedKeys.miPerfilBoton,
-                      customBorder: const CircleBorder(),
-                      onTap: _irAMiPerfil,
-                      child: AvatarPerfil(
-                        fotoUrl: _perfil?.fotoUrl,
-                        nombre: _perfil?.nombreMostrar ?? nombre,
-                        radio: 24,
+                      // HU-07: bandeja de mensajes con el globo de no leídos.
+                      BlocBuilder<NoLeidosCubit, int>(
+                        builder: (context, noLeidos) => IconButton(
+                          key: FeedKeys.mensajesBoton,
+                          tooltip: 'Mensajes',
+                          onPressed: _irAMensajes,
+                          icon: Badge(
+                            isLabelVisible: noLeidos > 0,
+                            backgroundColor: Colors.transparent,
+                            padding: EdgeInsets.zero,
+                            offset: const Offset(8, -8),
+                            label: GloboNoLeidos(key: FeedKeys.mensajesGlobo, cantidad: noLeidos),
+                            child: const Icon(Icons.chat_bubble_outline_rounded, color: AppColores.sobrePrimario, size: 26),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 4),
+                      Tooltip(
+                        message: 'Mi perfil',
+                        child: InkWell(
+                          key: FeedKeys.miPerfilBoton,
+                          customBorder: const CircleBorder(),
+                          onTap: _irAMiPerfil,
+                          // Rediseño: aro menta alrededor de la foto.
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(color: AppColores.acento, shape: BoxShape.circle),
+                            child: AvatarPerfil(
+                              fotoUrl: _perfil?.fotoUrl,
+                              nombre: _perfil?.nombreMostrar ?? nombre,
+                              radio: 22,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _Buscador(
+                          controller: _busqueda,
+                          onChanged: cubit.escribirBusqueda,
+                          onSubmitted: cubit.buscarAhora,
+                          onBorrar: _borrarBusqueda,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      BlocBuilder<FeedCubit, FeedState>(
+                        buildWhen: (anterior, actual) =>
+                            anterior.filtros.filtraPorDivisionOCarrera !=
+                            actual.filtros.filtraPorDivisionOCarrera,
+                        builder: (context, state) => _BotonFiltros(
+                          activo: state.filtros.filtraPorDivisionOCarrera,
+                          onTap: () => mostrarHojaFiltros(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              // TODO(diseño): buscador y botón de filtros (HU-05).
-              Row(
-                children: [
-                  Expanded(
-                    child: _Buscador(
-                      controller: _busqueda,
-                      onChanged: cubit.escribirBusqueda,
-                      onSubmitted: cubit.buscarAhora,
-                      onBorrar: _borrarBusqueda,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  BlocBuilder<FeedCubit, FeedState>(
-                    buildWhen: (anterior, actual) =>
-                        anterior.filtros.filtraPorDivisionOCarrera !=
-                        actual.filtros.filtraPorDivisionOCarrera,
-                    builder: (context, state) => _BotonFiltros(
-                      activo: state.filtros.filtraPorDivisionOCarrera,
-                      onTap: () => mostrarHojaFiltros(context),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              // TODO(diseño): chips de "Mi carrera" y categorías (HU-05).
-              BlocBuilder<FeedCubit, FeedState>(
-                buildWhen: (anterior, actual) =>
-                    anterior.filtros != actual.filtros || anterior.opciones != actual.opciones,
-                builder: (context, state) => _ChipsFiltros(
-                  filtros: state.filtros,
-                  opciones: state.opciones,
-                  miCarreraActiva: cubit.miCarreraActiva,
-                  onMiCarrera: cubit.alternarMiCarrera,
-                  onCategoria: cubit.elegirCategoria,
-                  onQuitarDivisionYCarrera: () => cubit.aplicarDivisionYCarrera(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              BlocBuilder<FeedCubit, FeedState>(
-                buildWhen: (anterior, actual) =>
-                    anterior.filtros.hayFiltros != actual.filtros.hayFiltros,
-                builder: (context, state) => Row(
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppMedidas.margen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Text(
-                        state.filtros.hayFiltros ? 'Resultados' : 'Publicaciones recientes',
-                        style: AppTexto.subtitulo(size: 17),
+                    const SizedBox(height: 16),
+                    BlocBuilder<FeedCubit, FeedState>(
+                      buildWhen: (anterior, actual) =>
+                          anterior.filtros != actual.filtros || anterior.opciones != actual.opciones,
+                      builder: (context, state) => _ChipsFiltros(
+                        filtros: state.filtros,
+                        opciones: state.opciones,
+                        miCarreraActiva: cubit.miCarreraActiva,
+                        onMiCarrera: cubit.alternarMiCarrera,
+                        onCategoria: cubit.elegirCategoria,
+                        onQuitarDivisionYCarrera: () => cubit.aplicarDivisionYCarrera(),
                       ),
                     ),
-                    if (state.filtros.hayFiltros)
-                      TextButton(
-                        key: FeedKeys.limpiarFiltrosBoton,
-                        onPressed: _limpiarFiltros,
-                        style: TextButton.styleFrom(foregroundColor: AppColores.primario),
-                        child: const Text('Limpiar filtros'),
+                    const SizedBox(height: 12),
+                    BlocBuilder<FeedCubit, FeedState>(
+                      buildWhen: (anterior, actual) =>
+                          anterior.filtros.hayFiltros != actual.filtros.hayFiltros,
+                      builder: (context, state) => Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              state.filtros.hayFiltros ? 'Resultados' : 'Publicaciones recientes',
+                              style: AppTexto.subtitulo(size: 17),
+                            ),
+                          ),
+                          if (state.filtros.hayFiltros)
+                            TextButton(
+                              key: FeedKeys.limpiarFiltrosBoton,
+                              onPressed: _limpiarFiltros,
+                              style: TextButton.styleFrom(foregroundColor: AppColores.primario),
+                              child: const Text('Limpiar filtros'),
+                            ),
+                        ],
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    Expanded(child: _ListaFeed(onLimpiarFiltros: _limpiarFiltros)),
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
-              Expanded(child: _ListaFeed(onLimpiarFiltros: _limpiarFiltros)),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -261,6 +286,49 @@ class _FeedPageState extends State<FeedPage> {
     }
     final String correo = usuario?.correo ?? '';
     return correo.contains('@') ? correo.split('@').first : 'estudiante';
+  }
+}
+
+/// Rediseño (versión final): banda azul de arriba del Feed, con el
+/// degradado de la marca, un círculo decorativo y esquinas redondeadas.
+class _BandaFeed extends StatelessWidget {
+  const _BandaFeed({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppColores.degradado),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -60,
+              right: -70,
+              child: Container(
+                width: 200,
+                height: 200,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColores.acento.withValues(alpha: 0.10),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppMedidas.margen,
+                MediaQuery.paddingOf(context).top + 14,
+                AppMedidas.margen,
+                20,
+              ),
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -283,7 +351,7 @@ class _Buscador extends StatelessWidget {
   Widget build(BuildContext context) {
     final OutlineInputBorder borde = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppMedidas.radioBoton),
-      borderSide: const BorderSide(color: AppColores.borde),
+      borderSide: BorderSide.none,
     );
     return TextField(
       key: FeedKeys.buscador,
@@ -319,7 +387,7 @@ class _Buscador extends StatelessWidget {
         border: borde,
         enabledBorder: borde,
         focusedBorder: borde.copyWith(
-          borderSide: const BorderSide(color: AppColores.primario, width: 1.5),
+          borderSide: const BorderSide(color: AppColores.acento, width: 2),
         ),
       ),
     );
@@ -339,10 +407,10 @@ class _BotonFiltros extends StatelessWidget {
     return Tooltip(
       message: 'Filtrar por división y carrera',
       child: Material(
-        color: activo ? AppColores.primario : AppColores.superficie,
+        // Rediseño: sobre la banda azul; menta cuando hay filtro puesto.
+        color: activo ? AppColores.acento : AppColores.superficie,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppMedidas.radioBoton),
-          side: activo ? BorderSide.none : const BorderSide(color: AppColores.borde),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -351,10 +419,7 @@ class _BotonFiltros extends StatelessWidget {
           child: SizedBox(
             width: 50,
             height: 50,
-            child: Icon(
-              Icons.tune_rounded,
-              color: activo ? AppColores.acento : AppColores.primario,
-            ),
+            child: const Icon(Icons.tune_rounded, color: AppColores.primario),
           ),
         ),
       ),
